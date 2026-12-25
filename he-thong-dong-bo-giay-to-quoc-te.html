@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ Thống Đồng Bộ Dữ Liệu Thẻ Cư Trú &amp; Bằng Lái Quốc Tế</title>
+  <style>
+    :root {
+      --bg-body: #0f172a;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .badge-active {
+      background: rgba(59, 130, 246, 0.18);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .country-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .country-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 10px 8px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .country-btn:hover {
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .country-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 7px;
+    }
+
+    .checkbox-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      background: #1e293b;
+      padding: 4px 9px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: #fff;
+      border: 1px solid #475569;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #475569;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .summary-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .summary-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .summary-item span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .summary-item strong {
+      font-size: 0.86rem;
+      color: #38bdf8;
+      word-break: break-word;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sub-tab {
+      flex: 1;
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sub-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #064e3b;
+      font-weight: 700;
+    }
+
+    pre#outputConsole {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 440px;
+      max-height: 680px;
+      overflow-y: auto;
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--accent);
+      color: #022c22;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 9999;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🌐 HỆ THỐNG ĐỒNG BỘ DỮ LIỆU THẺ CƯ TRÚ &amp; BẰNG LÁI QUỐC TẾ</h1>
+        <p>Tự động đồng bộ địa chỉ ngẫu nhiên toàn quốc, mã định danh, cơ quan cấp và MRZ chuẩn ICAO cho 10 quốc gia</p>
+      </div>
+      <div class="badge-active" id="activeCountryBadge">🇵🇱 BA LAN</div>
+    </header>
+
+    <div class="country-bar" id="countryBar">
+      <button class="country-btn" data-country="JP">🇯🇵 Nhật Bản</button>
+      <button class="country-btn" data-country="KR">🇰🇷 Hàn Quốc</button>
+      <button class="country-btn" data-country="MY">🇲🇾 Malaysia</button>
+      <button class="country-btn" data-country="KH">🇰🇭 Campuchia</button>
+      <button class="country-btn" data-country="DE">🇩🇪 Đức</button>
+      <button class="country-btn active" data-country="PL">🇵🇱 Ba Lan</button>
+      <button class="country-btn" data-country="SK">🇸🇰 Slovakia</button>
+      <button class="country-btn" data-country="ES">🇪🇸 Tây Ban Nha</button>
+      <button class="country-btn" data-country="PH">🇵🇭 Philippines</button>
+      <button class="country-btn" data-country="AO">🇦🇴 Angola</button>
+    </div>
+
+    <div class="main-grid">
+      <!-- CỘT TRÁI: THÔNG TIN CHUNG & THIẾT LẬP QUỐC GIA -->
+      <div>
+        <div class="panel">
+          <div class="panel-title">👤 1. Thông Tin Cá Nhân Chung (Đồng Bộ 2 Giấy Tờ)</div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="commonName">Họ và Tên (Không dấu / In hoa tự động)</label>
+              <input type="text" id="commonName" value="NGUYEN VAN NAM" placeholder="VD: NGUYEN VAN NAM" />
+            </div>
+            <div class="form-group">
+              <label for="commonDob">Ngày Sinh (DD/MM/YYYY)</label>
+              <input type="text" id="commonDob" class="vn-date" value="15/08/1995" maxlength="10" />
+            </div>
+            <div class="form-group">
+              <label for="commonSex">Giới Tính</label>
+              <select id="commonSex">
+                <option value="M" selected>Nam (M)</option>
+                <option value="F">Nữ (F)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="commonPob">Nơi Sinh (Tỉnh/TP Việt Nam)</label>
+              <input type="text" id="commonPob" value="NGHE AN" placeholder="VD: HA NOI, NGHE AN..." />
+            </div>
+            <div class="form-group">
+              <label for="commonResIssue">Ngày Cấp Thẻ Cư Trú</label>
+              <input type="text" id="commonResIssue" class="vn-date" value="10/03/2024" maxlength="10" />
+            </div>
+            <div class="form-group full">
+              <label for="commonLicIssue">Ngày Cấp Bằng Lái Xe</label>
+              <input type="text" id="commonLicIssue" class="vn-date" value="20/06/2024" maxlength="10" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title" id="countrySectionTitle">⚙️ Thiết Lập Riêng Cho Ba Lan</div>
+
+          <!-- JP: NHẬT BẢN -->
+          <div id="cfg-JP" class="country-config hidden">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="jpStatus">Tư Cách Lưu Trú (在留資格)</label>
+                <select id="jpStatus">
+                  <option value="技術・人文知識・国際業務" selected>Kỹ sư / Tri thức nhân văn (技術・人文知識・国際業務)</option>
+                  <option value="特定技能1号">Kỹ năng đặc định 1 (特定技能1号)</option>
+                  <option value="技能実習2号ロ">Thực tập sinh 2 (技能実習2号ロ)</option>
+                  <option value="永住者">Vĩnh trú (永住者)</option>
+                  <option value="留学">Du học (留学)</option>
+                  <option value="家族滞在">Gia đình (家族滞在)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="jpStayPreset">Thời Hạn Thẻ Cư Trú</label>
+                <select id="jpStayPreset">
+                  <option value="1">1 Năm</option>
+                  <option value="3" selected>3 Năm</option>
+                  <option value="5">5 Năm</option>
+                  <option value="MANUAL">Nhập tay ngày hết hạn</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="jpExpDate">Ngày Hết Hạn Thẻ (Tùy chỉnh)</label>
+                <input type="text" id="jpExpDate" class="vn-date" value="10/03/2027" maxlength="10" />
+              </div>
+              <div class="form-group">
+                <label for="jpVnClass">Hạng Bằng VN Đổi Sang Nhật</label>
+                <select id="jpVnClass">
+                  <option value="B" selected>Hạng B / B2 (普通)</option>
+                  <option value="B1">Hạng B1 (普通 AT限定)</option>
+                  <option value="C1">Hạng C1 (準中型 / 中型 8t)</option>
+                  <option value="C">Hạng C (中型 / 大型)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="jpTransmission">Loại Hộp Số</label>
+                <select id="jpTransmission">
+                  <option value="MT" selected>Số sàn (MT - Không giới hạn)</option>
+                  <option value="AT">Số tự động (AT限定)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="jpColor">Màu Bằng Lái Nhật</label>
+                <select id="jpColor">
+                  <option value="1" selected>Xanh lá (Mới đổi - 3 năm)</option>
+                  <option value="2">Xanh dương (3 năm)</option>
+                  <option value="3">Xanh dương (5 năm)</option>
+                  <option value="4">Vàng Gold (5 năm)</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label for="jpAddress">Địa Chỉ Nhật Bản (Để trống = Ngẫu nhiên 47 tỉnh/thành)</label>
+                <input type="text" id="jpAddress" value="" placeholder="Để trống để random khắp 47 tỉnh Nhật Bản..." />
+                <span class="hint">Mặc định để trống sẽ tự động bốc ngẫu nhiên khắp 47 tỉnh từ Hokkaido đến Okinawa.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KR: HÀN QUỐC -->
+          <div id="cfg-KR" class="country-config hidden">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="krRegion">Tỉnh / Thành Phố (17 Địa Phương)</label>
+                <select id="krRegion">
+                  <option value="RANDOM" selected>🎲 Ngẫu Nhiên Toàn Quốc (17 Tỉnh/Thành)</option>
+                  <option value="SEOUL">Seoul (11 - 서울특별시)</option>
+                  <option value="BUSAN">Busan (12 - 부산광역시)</option>
+                  <option value="GYEONGGI_N">Gyeonggi Bắc (13 - 경기도북부)</option>
+                  <option value="INCHEON">Incheon (14 - 인천광역시)</option>
+                  <option value="DAEGU">Daegu (15 - 대구광역시)</option>
+                  <option value="GWANGJU">Gwangju (16 - 광주광역시)</option>
+                  <option value="CHUNGNAM">Chungnam (17 - 충청남도)</option>
+                  <option value="GANGWON">Gangwon (18 - 강원특별자치도)</option>
+                  <option value="CHUNGBUK">Chungbuk (19 - 충청북도)</option>
+                  <option value="JEONBUK">Jeonbuk (20 - 전북특별자치도)</option>
+                  <option value="JEONNAM">Jeonnam (21 - 전라남도)</option>
+                  <option value="GYEONGBUK">Gyeongbuk (22 - 경상북도)</option>
+                  <option value="GYEONGNAM">Gyeongnam (23 - 경상남도)</option>
+                  <option value="JEJU">Jeju (24 - 제주특별자치도)</option>
+                  <option value="DAEJEON">Daejeon (25 - 대전광역시)</option>
+                  <option value="ULSAN">Ulsan (26 - 울산광역시)</option>
+                  <option value="GYEONGGI_S">Gyeonggi Nam (29 - 경기도남부)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="krVisa">Loại Visa Cư Trú</label>
+                <select id="krVisa">
+                  <option value="E-9" selected>E-9 (Lao động phổ thông)</option>
+                  <option value="E-7">E-7 (Kỹ sư / Chuyên ngành)</option>
+                  <option value="D-2">D-2 (Du học đại học)</option>
+                  <option value="D-4">D-4 (Học tiếng)</option>
+                  <option value="F-2">F-2 (Cư trú dài hạn)</option>
+                  <option value="F-5">F-5 (Vĩnh trú)</option>
+                  <option value="F-6">F-6 (Kết hôn)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="krLicClass">Hạng Bằng Lái Hàn Quốc</label>
+                <select id="krLicClass">
+                  <option value="2종 보통" selected>2종 보통 (Bằng B số tự động/sàn)</option>
+                  <option value="1종 보통">1종 보통 (Bằng B2/C1)</option>
+                  <option value="1종 대형">1종 대형 (Bằng hạng nặng D/C)</option>
+                  <option value="2종 소형">2종 소형 (Mô tô phân khối lớn)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="krCondition">Điều Kiện Bằng Lái</label>
+                <select id="krCondition">
+                  <option value="NONE" selected>Không giới hạn (MT/AT)</option>
+                  <option value="A">A - Chỉ số tự động (AT)</option>
+                  <option value="B">B - Đeo kính khi lái xe</option>
+                  <option value="AB">A, B - AT &amp; Đeo kính</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label for="krAddress">Địa Chỉ Hàn Quốc (Để trống = Ngẫu nhiên theo tỉnh/toàn quốc)</label>
+                <input type="text" id="krAddress" value="" placeholder="Để trống để random địa chỉ toàn quốc Hàn Quốc..." />
+              </div>
+            </div>
+          </div>
+
+          <!-- MY: MALAYSIA -->
+          <div id="cfg-MY" class="country-config hidden">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="myState">Bang / Lãnh Thổ Liên Bang (13 Bang)</label>
+                <select id="myState">
+                  <option value="RANDOM" selected>🎲 Ngẫu Nhiên Toàn Quốc Malaysia</option>
+                  <option value="SELANGOR">Selangor (JPJL6)</option>
+                  <option value="KUALA LUMPUR">Kuala Lumpur (JPJW1)</option>
+                  <option value="JOHOR">Johor (JPJJ1)</option>
+                  <option value="PENANG">Penang (JPJP1)</option>
+                  <option value="PERAK">Perak (JPJA1)</option>
+                  <option value="NEGERI SEMBILAN">Negeri Sembilan (JPJN1)</option>
+                  <option value="MELAKA">Melaka (JPJM1)</option>
+                  <option value="PAHANG">Pahang (JPJC1)</option>
+                  <option value="KEDAH">Kedah (JPJK1)</option>
+                  <option value="KELANTAN">Kelantan (JPJD1)</option>
+                  <option value="TERENGGANU">Terengganu (JPJT1)</option>
+                  <option value="SABAH">Sabah - Đông Malaysia (JPJS1)</option>
+                  <option value="SARAWAK">Sarawak - Đông Malaysia (JPJQ1)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="myPassType">Loại Thẻ Cư Trú (i-Kad / Pass)</label>
+                <select id="myPassType">
+                  <option value="TEMPORARY EMPLOYMENT PASS (PLKS)" selected>PLKS - Lao động có thời hạn (1 năm)</option>
+                  <option value="EMPLOYMENT PASS (CATEGORY I)" >Employment Pass - Chuyên gia (2 năm)</option>
+                  <option value="LONG TERM SOCIAL VISIT PASS">Long Term Social Visit Pass (5 năm)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="mySector">Ngành Nghề / Lĩnh Vực</label>
+                <select id="mySector">
+                  <option value="MANUFACTURING" selected>MANUFACTURING (Sản xuất)</option>
+                  <option value="CONSTRUCTION">CONSTRUCTION (Xây dựng)</option>
+                  <option value="SERVICES">SERVICES (Dịch vụ)</option>
+                  <option value="ENGINEERING / IT">ENGINEERING / IT (Kỹ thuật)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="myPassport">Số Hộ Chiếu Việt Nam</label>
+                <input type="text" id="myPassport" value="C8272875" />
+              </div>
+              <div class="form-group">
+                <label for="myVnClass">Hạng Bằng VN Quy Đổi JPJ</label>
+                <select id="myVnClass">
+                  <option value="B" selected>Hạng B / B2 ➔ Kelas D</option>
+                  <option value="B1">Hạng B1 ➔ Kelas DA (AT)</option>
+                  <option value="A1">Hạng A1 ➔ Kelas B2</option>
+                  <option value="A">Hạng A / A2 ➔ Kelas B</option>
+                  <option value="C1">Hạng C1 ➔ Kelas E1</option>
+                  <option value="C">Hạng C ➔ Kelas E</option>
+                  <option value="D">Hạng D ➔ Kelas E (PSV)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="myLicYears">Thời Hạn Bằng JPJ (Năm)</label>
+                <select id="myLicYears">
+                  <option value="1">1 Năm</option>
+                  <option value="2" selected>2 Năm</option>
+                  <option value="3">3 Năm</option>
+                  <option value="5">5 Năm</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label for="myAddress">Địa Chỉ Malaysia (Để trống = Ngẫu nhiên toàn quốc)</label>
+                <input type="text" id="myAddress" value="" placeholder="Để trống để random địa chỉ khắp Malaysia..." />
+              </div>
+            </div>
+          </div>
+
+          <!-- KH: CAMPUCHIA -->
+          <div id="cfg-KH" class="country-config hidden">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="khProvince">Tỉnh / Thành Phố (Toàn Quốc)</label>
+                <select id="khProvince">
+                  <option value="RANDOM" selected>🎲 Ngẫu Nhiên Toàn Quốc Campuchia (15 Tỉnh/TP)</option>
+                  <option value="PHNOM PENH">Phnom Penh (រាជធានីភ្នំពេញ)</option>
+                  <option value="SIEM REAP">Siem Reap (ខេត្តសៀមរាប)</option>
+                  <option value="PREAH SIHANOUK">Preah Sihanouk (ខេត្តព្រះសីហនុ)</option>
+                  <option value="BATTAMBANG">Battambang (ខេត្តបាត់ដំបង)</option>
+                  <option value="KAMPONG CHAM">Kampong Cham (ខេត្តកំពង់ចាម)</option>
+                  <option value="KANDAL">Kandal (ខេត្តកណ្តាល)</option>
+                  <option value="SVAY RIENG">Svay Rieng / Bavet (ខេត្តស្វាយរៀង)</option>
+                  <option value="BANTEAY MEANCHEY">Banteay Meanchey / Poipet</option>
+                  <option value="KAMPOT">Kampot (ខេត្តកំពត)</option>
+                  <option value="TAKEO">Takeo (ខេត្តតាកែវ)</option>
+                  <option value="KAMPONG SPEU">Kampong Speu (ខេត្តកំពង់ស្ពឺ)</option>
+                  <option value="KAMPONG THOM">Kampong Thom (ខេត្តកំពង់ធំ)</option>
+                  <option value="PURSAT">Pursat (ខេត្តពោធិ៍សាត់)</option>
+                  <option value="KRATIE">Kratie (ខេត្តក្រចេះ)</option>
+                  <option value="KOH KONG">Koh Kong (ខេត្តកោះកុង)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="khPosition">Chức Danh Lao Động (MLVT)</label>
+                <select id="khPosition">
+                  <option value="MANAGER" selected>MANAGER (Quản lý)</option>
+                  <option value="ENGINEER">ENGINEER (Kỹ sư)</option>
+                  <option value="TECHNICIAN">TECHNICIAN (Kỹ thuật viên)</option>
+                  <option value="STAFF">STAFF (Nhân viên)</option>
+                  <option value="CHEF">CHEF (Đầu bếp)</option>
+                  <option value="SELF EMPLOYED">SELF EMPLOYED (Tự kinh doanh)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="khVnClass">Hạng Bằng VN Quy Đổi MPWT</label>
+                <select id="khVnClass">
+                  <option value="B" selected>Hạng B / B2 ➔ ខ | B</option>
+                  <option value="B1">Hạng B1 ➔ ខ | B (AT)</option>
+                  <option value="A1">Hạng A1 ➔ ក | A</option>
+                  <option value="A">Hạng A / A2 ➔ ក | A</option>
+                  <option value="C1">Hạng C1 ➔ គ | C</option>
+                  <option value="C">Hạng C ➔ គ | C</option>
+                  <option value="D1">Hạng D1 ➔ ឃ១ | D1</option>
+                  <option value="D2">Hạng D2 / D ➔ ឃ២ | D2</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="khLicValidity">Thời Hạn Bằng MPWT</label>
+                <select id="khLicValidity">
+                  <option value="1YEAR" selected>1 Năm (Chuẩn đổi bằng người nước ngoài)</option>
+                  <option value="STANDARD">Chuẩn 5 - 10 Năm</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="khPassport">Số Hộ Chiếu (ID trên bằng)</label>
+                <input type="text" id="khPassport" value="E04724964" />
+              </div>
+              <div class="form-group">
+                <label for="khSpecialCond">Điều Kiện Đặc Biệt</label>
+                <select id="khSpecialCond">
+                  <option value="AUTO" selected>Tự động theo hạng bằng</option>
+                  <option value="AT">AUTOMATIC TRANSMISSION ONLY</option>
+                  <option value="GLASSES">CORRECTIVE LENSES</option>
+                  <option value="NONE">Trống</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- DE: ĐỨC -->
+          <div id="cfg-DE" class="country-config hidden">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="deAuthority">Thành Phố / Bang Liên Bang Đức</label>
+                <select id="deAuthority">
+                  <option value="RANDOM" selected>🎲 Ngẫu Nhiên Toàn Quốc Đức (15 Thành Phố/Bang)</option>
+                  <option value="BERLIN">Berlin (LABO Berlin)</option>
+                  <option value="HAMBURG">Hamburg (LBV Hamburg-Nord)</option>
+                  <option value="MUNICH">München - Bayern (KVR München)</option>
+                  <option value="FRANKFURT">Frankfurt am Main - Hessen</option>
+                  <option value="DRESDEN">Dresden - Sachsen</option>
+                  <option value="LEIPZIG">Leipzig - Sachsen</option>
+                  <option value="STUTTGART">Stuttgart - Baden-Württemberg</option>
+                  <option value="COLOGNE">Köln - Nordrhein-Westfalen</option>
+                  <option value="DUSSELDORF">Düsseldorf - Nordrhein-Westfalen</option>
+                  <option value="HANNOVER">Hannover - Niedersachsen</option>
+                  <option value="BREMEN">Bremen</option>
+                  <option value="ERFURT">Erfurt - Thüringen</option>
+                  <option value="MAGDEBURG">Magdeburg - Sachsen-Anhalt</option>
+                  <option value="ROSTOCK">Rostock - Mecklenburg-Vorpommern</option>
+                  <option value="KIEL">Kiel - Schleswig-Holstein</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="dePermitType">Loại Thẻ Cư Trú (Aufenthaltstitel)</label>
+                <select id="dePermitType">
+                  <option value="AUFENTHALTSERLAUBNIS" selected>AUFENTHALTSERLAUBNIS (Tạm trú - 3 năm)</option>
+                  <option value="BLAUE KARTE EU">BLAUE KARTE EU (Thẻ Xanh EU - 4 năm)</option>
+                  <option value="NIEDERLASSUNGSERLAUBNIS">NIEDERLASSUNGSERLAUBNIS (Định cư - 10 năm)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="deVnClass">Hạng Bằng VN Quy Đổi Sang Đức</label>
+                <select id="deVnClass">
+                  <option value="B" selected>Hạng B / B2 ➔ AM / B / L</option>
+                  <option value="B1">Hạng B1 ➔ AM / B / L (Mã 78 AT)</option>
+                  <option value="A1">Hạng A1 ➔ AM / A1</option>
+                  <option value="A">Hạng A / A2 ➔ AM / A1 / A2 / A</option>
+                  <option value="C1">Hạng C1 ➔ AM / B / C1 / L</option>
+                  <option value="C">Hạng C ➔ AM / B / C1 / C / L</option>
+                  <option value="D">Hạng D ➔ AM / B / C1 / C / D1 / D / L</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="deEye">Màu Mắt (Augenfarbe)</label>
+                <select id="deEye">
+                  <option value="BRAUN" selected>BRAUN (Nâu)</option>
+                  <option value="SCHWARZ">SCHWARZ (Đen)</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label for="deAddress">Địa Chỉ Đức (Để trống = Ngẫu nhiên toàn quốc Đức)</label>
+                <input type="text" id="deAddress" value="" placeholder="Để trống để random địa chỉ khắp nước Đức..." />
+              </div>
+            </div>
+          </div>
+
+          <!-- PL: BA LAN -->
+          <div id="cfg-PL" class="country-config">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="plCitySelect">Tỉnh / Thành Phố (16 Tỉnh &amp; Mã TERYT)</label>
+                <select id="plCitySelect">
+                  <option value="RANDOM" selected>🎲 Ngẫu Nhiên Toàn Quốc Ba Lan (16 Tỉnh)</option>
+                  <option value="WARSZAWA">Warszawa - Mazowieckie (TERYT 1465)</option>
+                  <option value="KRAKÓW">Kraków - Małopolskie (TERYT 1261)</option>
+                  <option value="ŁÓDŹ">Łódź - Łódzkie (TERYT 1061)</option>
+                  <option value="WROCŁAW">Wrocław - Dolnośląskie (TERYT 0264)</option>
+                  <option value="POZNAŃ">Poznań - Wielkopolskie (TERYT 3064)</option>
+                  <option value="GDAŃSK">Gdańsk - Pomorskie (TERYT 2261)</option>
+                  <option value="GDYNIA">Gdynia - Pomorskie (TERYT 2262)</option>
+                  <option value="SZCZECIN">Szczecin - Zachodniopomorskie (TERYT 3262)</option>
+                  <option value="BYDGOSZCZ">Bydgoszcz - Kujawsko-Pomorskie (TERYT 0461)</option>
+                  <option value="LUBLIN">Lublin - Lubelskie (TERYT 0663)</option>
+                  <option value="BIAŁYSTOK">Białystok - Podlaskie (TERYT 2061)</option>
+                  <option value="KATOWICE">Katowice - Śląskie (TERYT 2469)</option>
+                  <option value="RZESZÓW">Rzeszów - Podkarpackie (TERYT 1863)</option>
+                  <option value="KIELCE">Kielce - Świętokrzyskie (TERYT 2661)</option>
+                  <option value="OLSZTYN">Olsztyn - Warmińsko-Mazurskie (TERYT 2862)</option>
+                  <option value="OPOLE">Opole - Opolskie (TERYT 1661)</option>
+                  <option value="LUBUSKIE">Gorzów Wielkopolski - Lubuskie (TERYT 0861)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="plPermitType">Loại Thẻ Cư Trú (Karta Pobytu)</label>
+                <select id="plPermitType">
+                  <option value="POBYT CZASOWY" selected>POBYT CZASOWY (Tạm trú - 3 năm)</option>
+                  <option value="POBYT STAŁY">POBYT STAŁY (Định cư - 10 năm)</option>
+                  <option value="ZEZWOLENIE NA POBYT REZYDENTA DŁUGOTERMINOWEGO UE">REZYDENT DŁUGOTERMINOWY UE (5 năm)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="plRemarks">Ghi Chú Mặt Sau (Uwagi)</label>
+                <select id="plRemarks">
+                  <option value="DOSTĘP DO RYNKU PRACY" selected>DOSTĘP DO RYNKU PRACY (Được phép lao động)</option>
+                  <option value="PRACA / BIZNES">PRACA / BIZNES</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="plBackFieldsMode">Hiển Thị Địa Chỉ &amp; PESEL Mặt Sau Thẻ</label>
+                <select id="plBackFieldsMode">
+                  <option value="FILLED" selected>In đầy đủ Địa chỉ &amp; PESEL</option>
+                  <option value="EMPTY">Để trống (Mẫu thẻ e-Card mới)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="plParents">Tên Cha, Mẹ (Không dấu)</label>
+                <input type="text" id="plParents" value="VAN BAY, THI DUNG" />
+              </div>
+              <div class="form-group">
+                <label for="plHeight">Chiều Cao (cm) &amp; Màu Mắt</label>
+                <div style="display:flex; gap:8px;">
+                  <input type="number" id="plHeight" value="169" style="width:45%;" />
+                  <select id="plEyeColor" style="width:55%;">
+                    <option value="CZARNY" selected>CZARNY (Đen)</option>
+                    <option value="BRĄZOWY">BRĄZOWY (Nâu)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="plIssueMode">Chế Độ Ngày Cấp Hạng Bằng</label>
+                <select id="plIssueMode">
+                  <option value="SAME" selected>Cấp cùng ngày (Đổi bằng quốc tế)</option>
+                  <option value="PROGRESSIVE">Nâng hạng lũy tiến (A ➔ B ➔ C)</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label>Các Hạng Bằng Lái Ba Lan (Prawo Jazdy)</label>
+                <div class="checkbox-group" id="plCatsBox"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SK: SLOVAKIA -->
+          <div id="cfg-SK" class="country-config hidden">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="skCitySelect">Thành Phố / Vùng (Toàn Quốc Slovakia)</label>
+                <select id="skCitySelect">
+                  <option value="RANDOM" selected>🎲 Ngẫu Nhiên Toàn Quốc Slovakia (16 Thành Phố)</option>
+                  <option value="BRATISLAVA">Bratislava</option>
+                  <option value="KOŠICE">Košice</option>
+                  <option value="PREŠOV">Prešov</option>
+                  <option value="ŽILINA">Žilina</option>
+                  <option value="BANSKÁ BYSTRICA">Banská Bystrica</option>
+                  <option value="NITRA">Nitra</option>
+                  <option value="TRNAVA">Trnava</option>
+                  <option value="TRENČÍN">Trenčín</option>
+                  <option value="MARTIN">Martin</option>
+                  <option value="POPRAD">Poprad</option>
+                  <option value="PRIEVIDZA">Prievidza</option>
+                  <option value="ZVOLEN">Zvolen</option>
+                  <option value="NOVÉ ZÁMKY">Nové Zámky</option>
+                  <option value="MICHALOVCE">Michalovce</option>
+                  <option value="KOMÁRNO">Komárno</option>
+                  <option value="DUNAJSKÁ STREDA">Dunajská Streda</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="skResType">Loại Cư Trú (Druh pobytu)</label>
+                <select id="skResType">
+                  <option value="PRECHODNÝ" selected>PRECHODNÝ (Tạm trú - 2 năm)</option>
+                  <option value="TRVALÝ">TRVALÝ (Thường trú - 5 năm)</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label for="skPurpose">Mục Đích Cư Trú (Poznámky)</label>
+                <select id="skPurpose">
+                  <option value="ZAMESTNANIE" selected>ZAMESTNANIE (Lao động)</option>
+                  <option value="PODNIKANIE">PODNIKANIE (Kinh doanh)</option>
+                  <option value="ZLÚČENIE RODINY">ZLÚČENIE RODINY (Đoàn tụ gia đình)</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label>Các Hạng Bằng Lái Slovakia (Vodičský Preukaz)</label>
+                <div class="checkbox-group" id="skCatsBox"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ES: TÂY BAN NHA -->
+          <div id="cfg-ES" class="country-config hidden">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="esProvince">Tỉnh / Thành Phố (Toàn Quốc Tây Ban Nha)</label>
+                <select id="esProvince">
+                  <option value="RANDOM" selected>🎲 Ngẫu Nhiên Toàn Quốc Tây Ban Nha (16 Tỉnh)</option>
+                  <option value="MADRID">Madrid</option>
+                  <option value="BARCELONA">Barcelona</option>
+                  <option value="VALENCIA">Valencia</option>
+                  <option value="SEVILLA">Sevilla</option>
+                  <option value="ZARAGOZA">Zaragoza</option>
+                  <option value="MÁLAGA">Málaga</option>
+                  <option value="MURCIA">Murcia</option>
+                  <option value="ILLES BALEARS">Illes Balears (Palma)</option>
+                  <option value="LAS PALMAS">Las Palmas (Canarias)</option>
+                  <option value="BIZKAIA">Bizkaia (Bilbao)</option>
+                  <option value="ALICANTE">Alicante</option>
+                  <option value="CÓRDOBA">Córdoba</option>
+                  <option value="VALLADOLID">Valladolid</option>
+                  <option value="A CORUÑA">A Coruña</option>
+                  <option value="GRANADA">Granada</option>
+                  <option value="TARRAGONA">Tarragona</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="esIssuePlace">Nơi Cấp Thẻ TIE (Để trống = Khớp tỉnh)</label>
+                <input type="text" id="esIssuePlace" value="" placeholder="Tự động khớp theo tỉnh được chọn..." />
+              </div>
+              <div class="form-group">
+                <label for="esPermitLine1">Loại Giấy Phép Dòng 1</label>
+                <select id="esPermitLine1">
+                  <option value="RESIDENCIA Y TRABAJO" selected>RESIDENCIA Y TRABAJO</option>
+                  <option value="RESIDENCIA LARGA DURACIÓN">RESIDENCIA LARGA DURACIÓN</option>
+                  <option value="ESTANCIA POR ESTUDIOS">ESTANCIA POR ESTUDIOS</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="esPermitLine2">Loại Giấy Phép Dòng 2</label>
+                <select id="esPermitLine2">
+                  <option value="TEMPORAL RENOVADA" selected>TEMPORAL RENOVADA (4 năm)</option>
+                  <option value="TEMPORAL INICIAL">TEMPORAL INICIAL (1 năm)</option>
+                  <option value="PERMANENTE / UE">PERMANENTE / UE (5 năm)</option>
+                  <option value="AUTORIZA ESTUDIOS">AUTORIZA ESTUDIOS (1 năm)</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label for="esRemarks">Ghi Chú (Observaciones)</label>
+                <select id="esRemarks">
+                  <option value="AUTORIZA A TRABAJAR" selected>AUTORIZA A TRABAJAR (Được phép làm việc)</option>
+                  <option value="CUENTA AJENA Y PROPIA">CUENTA AJENA Y PROPIA</option>
+                </select>
+              </div>
+              <div class="form-group full">
+                <label>Các Hạng Bằng Lái Tây Ban Nha (DGT)</label>
+                <div class="checkbox-group" id="esCatsBox"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PH: PHILIPPINES -->
+          <div id="cfg-PH" class="country-config hidden">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="phRegion">Vùng / Thành Phố (Luzon - Visayas - Mindanao)</label>
+                <select id="phRegion">
+                  <option value="RANDOM" selected>🎲 Ngẫu Nhiên Toàn Quốc Philippines (12 Vùng)</option>
+                  <option value="NCR">NCR - Metro Manila (Agency N01)</option>
+                  <option value="R03">Region III - Clark / Pampanga (Agency C01)</option>
+                  <option value="R04A">Region IV-A - Laguna / Cavite (Agency D01)</option>
+                  <option value="CAR">CAR - Baguio City (Agency A01)</option>
+                  <option value="R01">Region I - Pangasinan / Ilocos (Agency A02)</option>
+                  <option value="R05">Region V - Legazpi / Naga (Agency E01)</option>
+                  <option value="R06">Region VI - Iloilo / Bacolod (Agency F01)</option>
+                  <option value="R07">Region VII - Cebu / Bohol (Agency G01)</option>
+                  <option value="R08">Region VIII - Tacloban / Leyte (Agency H01)</option>
+                  <option value="R10">Region X - Cagayan de Oro (Agency K01)</option>
+                  <option value="R11">Region XI - Davao City (Agency L01)</option>
+                  <option value="R12">Region XII - General Santos (Agency M01)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="phVisa">Loại Visa ACR I-Card</label>
+                <select id="phVisa">
+                  <option value="SEC 9G (PRE-ARRANGED EMP)" selected>SEC 9G (Visa lao động - 2 năm)</option>
+                  <option value="PEZA VISA (47A2)">PEZA VISA 47A2 (2 năm)</option>
+                  <option value="SEC 9A">SEC 9A (1 năm)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="phAsec">LTO Assistant Secretary (Tự động theo năm)</label>
+                <select id="phAsec">
+                  <option value="AUTO" selected>Tự động chuẩn theo ngày cấp bằng</option>
+                  <option value="MARKUS V. LACANILAO">MARKUS V. LACANILAO</option>
+                  <option value="ATTY. VIGOR D. MENDOZA II">ATTY. VIGOR D. MENDOZA II</option>
+                  <option value="JOSE ARTURO M. TUGADE">JOSE ARTURO M. TUGADE</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="phEye">Màu Mắt</label>
+                <select id="phEye">
+                  <option value="BLACK" selected>BLACK (Đen)</option>
+                  <option value="BROWN">BROWN (Nâu)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="phHeight">Chiều Cao (m)</label>
+                <input type="text" id="phHeight" value="1.68" />
+              </div>
+              <div class="form-group">
+                <label for="phWeight">Cân Nặng (kg)</label>
+                <input type="text" id="phWeight" value="62" />
+              </div>
+              <div class="form-group full">
+                <label>Hạng Bằng Gốc Việt Nam (Tự động quy đổi DL Codes LTO)</label>
+                <div class="checkbox-group" id="phCatsBox"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AO: ANGOLA -->
+          <div id="cfg-AO" class="country-config hidden">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="aoProvince">Tỉnh / Thành Phố (Toàn Quốc 18 Tỉnh Angola)</label>
+                <select id="aoProvince">
+                  <option value="RANDOM" selected>🎲 Ngẫu Nhiên Toàn Quốc Angola (18 Tỉnh)</option>
+                  <option value="LUANDA">Luanda (LD)</option>
+                  <option value="BENGUELA">Benguela (BG)</option>
+                  <option value="HUAMBO">Huambo (HB)</option>
+                  <option value="HUÍLA">Huíla (HL)</option>
+                  <option value="CABINDA">Cabinda (CB)</option>
+                  <option value="CUANZA SUL">Cuanza Sul (CS)</option>
+                  <option value="CUANZA NORTE">Cuanza Norte (CN)</option>
+                  <option value="UÍGE">Uíge (UG)</option>
+                  <option value="MALANJE">Malanje (ML)</option>
+                  <option value="LUNDA NORTE">Lunda Norte (LN)</option>
+                  <option value="LUNDA SUL">Lunda Sul (LS)</option>
+                  <option value="MOXICO">Moxico (MX)</option>
+                  <option value="BIÉ">Bié (BE)</option>
+                  <option value="NAMIBE">Namibe (NB)</option>
+                  <option value="CUNENE">Cunene (CU)</option>
+                  <option value="ZAIRE">Zaire (ZR)</option>
+                  <option value="BENGO">Bengo (BN)</option>
+                  <option value="CUANDO CUBANGO">Cuando Cubango (CC)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="aoProfession">Nghề Nghiệp (Profissão)</label>
+                <select id="aoProfession">
+                  <option value="ENGENHEIRO CIVIL" selected>ENGENHEIRO CIVIL (Kỹ sư xây dựng)</option>
+                  <option value="COMERCIANTE">COMERCIANTE (Thương nhân)</option>
+                  <option value="TÉCNICO INFORMÁTICO">TÉCNICO INFORMÁTICO (Kỹ thuật IT)</option>
+                  <option value="GESTOR DE EMPRESAS">GESTOR DE EMPRESAS (Quản lý)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="aoPassport">Số Hộ Chiếu</label>
+                <input type="text" id="aoPassport" value="C12345678" />
+              </div>
+              <div class="form-group">
+                <label for="aoPassIssue">Ngày Cấp Hộ Chiếu</label>
+                <input type="text" id="aoPassIssue" class="vn-date" value="12/05/2021" maxlength="10" />
+              </div>
+              <div class="form-group full">
+                <label for="aoPassExp">Ngày Hết Hạn Hộ Chiếu</label>
+                <input type="text" id="aoPassExp" class="vn-date" value="12/05/2031" maxlength="10" />
+              </div>
+              <div class="form-group full">
+                <label>Các Hạng Bằng Lái Angola (Carta de Condução)</label>
+                <div class="checkbox-group" id="aoCatsBox"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" class="btn-primary" id="btnGenerateAll">⚡ SINH &amp; ĐỒNG BỘ 2 GIẤY TỜ</button>
+            <button type="button" class="btn-secondary" id="btnCopyCurrent">📋 Sao Chép</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CỘT PHẢI: KẾT QUẢ ĐỒNG BỘ -->
+      <div>
+        <div class="panel">
+          <div class="panel-title">📄 2. Dữ Liệu Xuất Chuẩn Hóa &amp; Đồng Bộ</div>
+
+          <div class="summary-strip" id="syncSummaryStrip"></div>
+
+          <div class="sub-tabs">
+            <button type="button" class="sub-tab active" data-view="residence">🪪 Thẻ Cư Trú / Visa</button>
+            <button type="button" class="sub-tab" data-view="license">🚗 Bằng Lái Xe</button>
+            <button type="button" class="sub-tab" data-view="both">📑 Xem Cả 2</button>
+          </div>
+
+          <pre id="outputConsole"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">✅ Đã sao chép dữ liệu vào bộ nhớ tạm!</div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. CORE UTILITIES (XỬ LÝ NGÀY THÁNG, CHUỖI, CHECK DIGIT ICAO)
+     * ============================================================================
+     */
+    const Core = {
+      randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      },
+      randItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      },
+      pad(num, size = 2) {
+        return String(num).padStart(size, "0");
+      },
+      randDigits(len) {
+        let out = "";
+        for (let i = 0; i < len; i++) out += this.randInt(0, 9);
+        return out;
+      },
+      randAlphaNum(len) {
+        const chars = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+        let out = "";
+        for (let i = 0; i < len; i++) out += chars[this.randInt(0, chars.length - 1)];
+        return out;
+      },
+      randMixedAlpha(len) {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+        let out = "";
+        for (let i = 0; i < len; i++) out += chars[this.randInt(0, chars.length - 1)];
+        return out;
+      },
+      cleanText(str) {
+        return (str || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/Đ/g, "D")
+          .toUpperCase()
+          .trim();
+      },
+      toTitleCase(str) {
+        return (str || "")
+          .toLowerCase()
+          .split(/\s+/)
+          .filter(Boolean)
+          .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" ");
+      },
+      parseName(raw) {
+        const cleaned = this.cleanText(raw) || "NGUYEN VAN NAM";
+        const parts = cleaned.split(/\s+/);
+        const surname = parts[0] || "NGUYEN";
+        const givenName = parts.slice(1).join(" ") || "VAN NAM";
+        return {
+          full: cleaned,
+          surname,
+          givenName,
+          surnameTitle: this.toTitleCase(surname),
+          givenTitle: this.toTitleCase(givenName)
+        };
+      },
+      parseDate(str, label) {
+        const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((str || "").trim());
+        if (!m) throw new Error(`${label} phải đúng định dạng DD/MM/YYYY (VD: 15/08/1995)!`);
+        const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+        const dt = new Date(y, mo - 1, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) {
+          throw new Error(`${label} không hợp lệ (${str})!`);
+        }
+        return dt;
+      },
+      addYears(date, years) {
+        const y = date.getFullYear() + years;
+        const m = date.getMonth();
+        const maxD = new Date(y, m + 1, 0).getDate();
+        return new Date(y, m, Math.min(date.getDate(), maxD));
+      },
+      addDays(date, days) {
+        const dt = new Date(date.getTime());
+        dt.setDate(dt.getDate() + days);
+        return dt;
+      },
+      fmtDate(d, sep = "/", yearFirst = false) {
+        const dd = this.pad(d.getDate());
+        const mm = this.pad(d.getMonth() + 1);
+        const yyyy = d.getFullYear();
+        return yearFirst ? `${yyyy}${sep}${mm}${sep}${dd}` : `${dd}${sep}${mm}${sep}${yyyy}`;
+      },
+      fmtDateShortYear(d, sep = ".") {
+        return `${this.pad(d.getDate())}${sep}${this.pad(d.getMonth() + 1)}${sep}${String(d.getFullYear()).slice(-2)}`;
+      },
+      fmtDateEn(d) {
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return `${this.pad(d.getDate())} ${months[d.getMonth()]} ${d.getFullYear()}`;
+      },
+      fmtYYMMDD(d) {
+        return `${String(d.getFullYear()).slice(-2)}${this.pad(d.getMonth() + 1)}${this.pad(d.getDate())}`;
+      },
+      icaoCheckDigit(str) {
+        const weights = [7, 3, 1];
+        let sum = 0;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          let val = 0;
+          if (ch >= "0" && ch <= "9") val = Number(ch);
+          else if (ch >= "A" && ch <= "Z") val = ch.charCodeAt(0) - 55;
+          sum += val * weights[i % 3];
+        }
+        return String(sum % 10);
+      },
+      buildMrzName(surname, givenName, totalLen = 30) {
+        const s = surname.replace(/\s+/g, "<");
+        const g = givenName.replace(/\s+/g, "<");
+        return `${s}<<${g}`.padEnd(totalLen, "<").slice(0, totalLen);
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 2. COUNTRY ENGINES (TOÀN BỘ 10 QUỐC GIA - ĐỊA CHỈ NGẪU NHIÊN TOÀN QUỐC)
+     * ============================================================================
+     */
+    const CountryEngines = {
+      // --------------------------------------------------------------------------
+      // 🇯🇵 NHẬT BẢN (47 TỈNH/THÀNH TOÀN QUỐC TỪ HOKKAIDO ĐẾN OKINAWA)
+      // --------------------------------------------------------------------------
+      JP: {
+        label: "🇯🇵 NHẬT BẢN",
+        sectionTitle: "⚙️ Thiết Lập Riêng Cho Nhật Bản (Ngẫu Nhiên 47 Tỉnh/Thành)",
+        nationwidePrefs: [
+          ["北海道", "札幌市中央区", ["北三条西", "大通西", "南一条西"]],
+          ["青森県", "青森市", ["新町", "古川", "長島"]],
+          ["岩手県", "盛岡市", ["大通", "中央通", "菜園"]],
+          ["宮城県", "仙台市青葉区", ["一番町", "国分町", "中央"]],
+          ["秋田県", "秋田市", ["中通", "山王", "大町"]],
+          ["山形県", "山形市", ["香澄町", "七日町", "十日町"]],
+          ["福島県", "郡山市", ["駅前", "桑野", "開成"]],
+          ["茨城県", "つくば市", ["吾妻", "竹園", "研究学園"]],
+          ["栃木県", "宇都宮市", ["大通り", "馬場通り", "池上町"]],
+          ["群馬県", "高崎市", ["八島町", "連雀町", "栄町"]],
+          ["埼玉県", "さいたま市大宮区", ["桜木町", "錦町", "大門町"]],
+          ["千葉県", "船橋市", ["本町", "前原西", "海神"]],
+          ["東京都", "新宿区", ["西新宿", "高田馬場", "百人町"]],
+          ["東京都", "江戸川区", ["西葛西", "小岩", "船堀"]],
+          ["神奈川県", "横浜市中区", ["関内", "桜木町", "元町"]],
+          ["神奈川県", "川崎市川崎区", ["砂子", "駅前本町", "東田町"]],
+          ["新潟県", "新潟市中央区", ["万代", "古町通", "花園"]],
+          ["富山県", "富山市", ["桜町", "総曲輪", "新富町"]],
+          ["石川県", "金沢市", ["片町", "香林坊", "広坂"]],
+          ["福井県", "福井市", ["大手", "順化", "中央"]],
+          ["山梨県", "甲府市", ["丸の内", "中央", "相生"]],
+          ["長野県", "松本市", ["中央", "深志", "大手"]],
+          ["岐阜県", "岐阜市", ["神田町", "柳ケ瀬通", "橋本町"]],
+          ["静岡県", "浜松市中央区", ["鍛冶町", "板屋町", "砂山町"]],
+          ["愛知県", "名古屋市中区", ["栄", "錦", "大須"]],
+          ["愛知県", "豊田市", ["若宮町", "西町", "喜多町"]],
+          ["三重県", "四日市市", ["諏訪栄町", "安島", "西新地"]],
+          ["滋賀県", "大津市", ["打出浜", "中央", "馬場"]],
+          ["京都府", "京都市中京区", ["河原町通", "烏丸通", "西ノ京"]],
+          ["大阪府", "大阪市中央区", ["難波", "心斎橋筋", "本町"]],
+          ["大阪府", "堺市堺区", ["三国ヶ丘御幸通", "中瓦町", "熊野町東"]],
+          ["兵庫県", "神戸市中央区", ["三宮町", "元町通", "加納町"]],
+          ["奈良県", "奈良市", ["三条通", "大宮町", "東向中町"]],
+          ["和歌山県", "和歌山市", ["友田町", "美園町", "本町"]],
+          ["鳥取県", "鳥取市", ["栄町", "末広温泉町", "今町"]],
+          ["島根県", "松江市", ["朝日町", "殿町", "東本町"]],
+          ["岡山県", "岡山市北区", ["本町", "駅前町", "表町"]],
+          ["広島県", "広島市中区", ["紙屋町", "本通", "八丁堀"]],
+          ["山口県", "下関市", ["竹崎町", "豊前田町", "細江町"]],
+          ["徳島県", "徳島市", ["元町", "寺島本町西", "両国本町"]],
+          ["香川県", "高松市", ["兵庫町", "丸亀町", "サンポート"]],
+          ["愛媛県", "松山市", ["大街道", "湊町", "一番町"]],
+          ["高知県", "高知市", ["帯屋町", "本町", "はりまや町"]],
+          ["福岡県", "福岡市博多区", ["博多駅前", "中洲", "住吉"]],
+          ["佐賀県", "佐賀市", ["駅前中央", "白山", "中央本町"]],
+          ["長崎県", "長崎市", ["浜町", "万屋町", "銅座町"]],
+          ["熊本県", "熊本市中央区", ["下通", "上通町", "手取本町"]],
+          ["大分県", "大分市", ["府内町", "中央町", "都町"]],
+          ["宮崎県", "宮崎市", ["橘通西", "広島", "中央通"]],
+          ["鹿児島県", "鹿児島市", ["中央町", "天文館通", "東千石町"]],
+          ["沖縄県", "那覇市", ["久茂地", "牧志", "おもろまち"]]
+        ],
+        toEra(d, opts = {}) {
+          const { padNumber = true, useGannen = false, includeRomaji = false, suffix = "日" } = opts;
+          const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+          const fmtNum = (n) => (padNumber ? Core.pad(n) : String(n));
+          let eraJp = "", eraEn = "", eraYear = 0;
+
+          if (y > 2019 || (y === 2019 && m >= 5)) {
+            eraJp = "令和"; eraEn = "R"; eraYear = y - 2018;
+          } else if (y > 1989 || (y === 1989 && (m > 1 || day >= 8))) {
+            eraJp = "平成"; eraEn = "H"; eraYear = y - 1988;
+          } else {
+            eraJp = "昭和"; eraEn = "S"; eraYear = y - 1925;
+          }
+          const yStr = (useGannen && eraYear === 1) ? "元" : fmtNum(eraYear);
+          const jp = `${eraJp}${yStr}年${fmtNum(m)}月${fmtNum(day)}${suffix}`;
+          return includeRomaji ? `${jp} / ${eraEn}${Core.pad(eraYear)}.${Core.pad(m)}.${Core.pad(day)}` : jp;
+        },
+        generate(common) {
+          const preset = document.getElementById("jpStayPreset").value;
+          let expDate;
+          if (preset !== "MANUAL") {
+            expDate = Core.addYears(common.resIssue, Number(preset));
+          } else {
+            expDate = Core.parseDate(document.getElementById("jpExpDate").value, "Ngày hết hạn Thẻ Cư Trú Nhật Bản");
+          }
+          if (expDate <= common.resIssue) {
+            throw new Error("Nhật Bản: Ngày hết hạn thẻ cư trú phải lớn hơn Ngày cấp Thẻ Cư Trú!");
+          }
+
+          const statusName = document.getElementById("jpStatus").value;
+          const vnClass = document.getElementById("jpVnClass").value;
+          const transmission = document.getElementById("jpTransmission").value;
+          const colorKey = document.getElementById("jpColor").value;
+          const manualAddr = document.getElementById("jpAddress").value.trim();
+
+          let baseAddress = manualAddr;
+          if (!baseAddress) {
+            const [p, c, towns] = Core.randItem(this.nationwidePrefs);
+            baseAddress = `${p}${c}${Core.randItem(towns)}${Core.randInt(1, 5)}丁目${Core.randInt(1, 20)}番${Core.randInt(1, 15)}号`;
+          }
+
+          const prefixes = ["ダイナコート", "ライオンズマンション", "グランドメゾン", "サーパス", "レオパレス", "メゾン・ド・"];
+          const areaMatch = baseAddress.match(/(?:区|市|町|村)([^0-9０-９一二三四五六七八九十丁目番地号\s]+)/);
+          const areaName = areaMatch ? areaMatch[1].trim() : "";
+          const building = `${Core.randItem(prefixes)}${areaName}${Core.randInt(1, 10)}${Core.pad(Core.randInt(1, 8))}号`;
+
+          const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+          const cardNo = `${Core.randItem(alpha)}${Core.randItem(alpha)}${Core.randDigits(8)}RJ`;
+          let stayYears = expDate.getFullYear() - common.resIssue.getFullYear();
+          if (expDate.getMonth() < common.resIssue.getMonth() || (expDate.getMonth() === common.resIssue.getMonth() && expDate.getDate() < common.resIssue.getDate())) stayYears--;
+
+          const fmtJpWestern = (d) => `${d.getFullYear()}年${Core.pad(d.getMonth() + 1)}月${Core.pad(d.getDate())}日`;
+          const sexJp = common.sex === "M" ? "男 M." : "女 F.";
+
+          const residenceText = [
+            `====================================================================`,
+            `               日本国政府  在留カード (RESIDENCE CARD)`,
+            `====================================================================`,
+            `番号 (Card No.)   : ${cardNo}`,
+            `氏名 (Name)       : ${common.name.full}`,
+            `生年月日 (DOB)    : ${fmtJpWestern(common.dob)} (${this.toEra(common.dob, { includeRomaji: true })})`,
+            `性別 (Sex)        : ${sexJp}    |    国籍・地域: ベトナム (VIETNAM)`,
+            `住居地 (Address)  : ${baseAddress}`,
+            `建物名 (Building) : ${building}`,
+            `在留資格 (Status) : ${statusName}`,
+            `就労制限の有無    : 在留資格に基づく就労活動のみ可`,
+            `在留期間 (満了日) : ${Math.max(1, stayYears)} 年 (${fmtJpWestern(expDate)})`,
+            `許可・交付年月日  : ${fmtJpWestern(common.resIssue)} (${this.toEra(common.resIssue)})`,
+            `有効期限          : ${fmtJpWestern(expDate)} (${this.toEra(expDate)})`,
+            `--------------------------------------------------------------------`,
+            `MRZ (IC CHIP):`,
+            `AR${cardNo}<<8JPN${Core.fmtYYMMDD(common.dob)}4${common.sex}${Core.fmtYYMMDD(expDate)}<<<<<<<<<<<<<<`,
+            Core.buildMrzName(common.name.surname, common.name.givenName, 36)
+          ].join("\n");
+
+          const rules = {
+            B: {
+              MT: { label: "普通 (MT)", code: "普通", cond: "", minAge: 18, maxAge: null },
+              AT: { label: "普通 (AT限定)", code: "普通", cond: "普通車はＡＴ車に限る", minAge: 18, maxAge: null }
+            },
+            B1: {
+              MT: { label: "普通 (AT限定)", code: "普通", cond: "普通車はＡＴ車に限る", minAge: 18, maxAge: null },
+              AT: { label: "普通 (AT限定)", code: "普通", cond: "普通車はＡＴ車に限る", minAge: 18, maxAge: null }
+            },
+            C1: {
+              MT: { label: "準中型 / 中型 (MT)", code: "中型", cond: "中型車は中型車（8t）に限る", minAge: 20, maxAge: null },
+              AT: { label: "準中型 / 中型 (AT限定)", code: "中型", cond: "中型車は中型車（8t）及びＡＴ車に限る", minAge: 20, maxAge: null }
+            },
+            C: {
+              MT: { label: "中型 / 大型 (MT)", code: "中型", cond: "", minAge: 20, maxAge: 60 },
+              AT: { label: "中型 / 大型 (AT限定)", code: "中型", cond: "中型車・大型車はＡＴ車に限る", minAge: 20, maxAge: 60 }
+            }
+          };
+
+          const colors = {
+            "1": { years: 3, name: "Xanh lá (Green - Mới đổi 3 năm)" },
+            "2": { years: 3, name: "Xanh dương (Blue - 3 năm)" },
+            "3": { years: 5, name: "Xanh dương (Blue - 5 năm)" },
+            "4": { years: 5, name: "Vàng (Gold - 5 năm)" }
+          };
+
+          const rule = rules[vnClass][transmission];
+          const color = colors[colorKey];
+          let age = common.licIssue.getFullYear() - common.dob.getFullYear();
+          if (common.licIssue.getMonth() < common.dob.getMonth() || (common.licIssue.getMonth() === common.dob.getMonth() && common.licIssue.getDate() < common.dob.getDate())) age--;
+
+          let licenseText = "";
+          const licNo = `第 ${Core.randDigits(12)} 号`;
+
+          if (age < rule.minAge || (rule.maxAge && age > rule.maxAge)) {
+            licenseText = `❌ TỪ CHỐI THẨM ĐỊNH: Tuổi khi cấp là ${age} tuổi (Yêu cầu: ${rule.minAge}${rule.maxAge ? "-" + rule.maxAge : "+"} tuổi).`;
+          } else {
+            const beforeBday = common.licIssue.getMonth() < common.dob.getMonth() ||
+              (common.licIssue.getMonth() === common.dob.getMonth() && common.licIssue.getDate() <= common.dob.getDate());
+            const targetYear = beforeBday ? common.licIssue.getFullYear() + (color.years - 1) : common.licIssue.getFullYear() + color.years;
+            let expM = common.dob.getMonth() + 2, expY = targetYear;
+            if (expM > 12) { expM = 1; expY++; }
+            const expD = Math.min(common.dob.getDate(), new Date(expY, expM, 0).getDate());
+            const licExp = new Date(expY, expM - 1, expD);
+
+            const eraYear = this.toEra(licExp, { useGannen: true }).split("年")[0] + "年";
+            const licExpStr = `${licExp.getFullYear()}年(${eraYear})${Core.pad(licExp.getMonth() + 1)}月${Core.pad(licExp.getDate())}日まで有効`;
+            const row1 = ["-", "-", "-", "-", "-", "-", "-"];
+            if (rule.code === "中型") row1[2] = "中型";
+            if (rule.code === "普通") row1[3] = "普通";
+
+            licenseText = [
+              `====================================================================`,
+              `               運転免許証 (JAPAN DRIVER'S LICENSE)`,
+              `====================================================================`,
+              `氏名 (Name)       : ${common.name.full}`,
+              `生年月日 (DOB)    : ${this.toEra(common.dob, { padNumber: false, useGannen: true, suffix: "生" })} (${age} tuổi khi cấp)`,
+              `住所 (Address)    : ${baseAddress} ${building}`,
+              `交付 (Issue Date) : ${this.toEra(common.licIssue, { useGannen: true })}`,
+              `有効期限 (Expiry) : ${licExpStr}`,
+              `免許の条件等      : ${rule.cond}`,
+              `免許証番号 (No.)  : ${licNo}`,
+              `種別 / 色 (Color) : ${color.name}`,
+              `--------------------------------------------------------------------`,
+              `BẢNG CHỦNG LOẠI (種類 - MT & AT GIỐNG NHAU):`,
+              `  二・小・原  令和00年00月00日`,
+              `  他          ${this.toEra(common.licIssue, { useGannen: true })}`,
+              `  二 種       令和00年00月00日`,
+              `  Hàng 1: ${row1.join(" | ")}`,
+              `  Hàng 2: - | - | - | - | - | - | -`
+            ].join("\n");
+          }
+
+          return {
+            summary: [
+              { label: "Số Thẻ / Hạn Cư Trú", value: `${cardNo} (${Core.fmtDate(expDate)})` },
+              { label: "Số Bằng Lái", value: licNo },
+              { label: "Hạng & Điều Kiện", value: rule.cond ? `${rule.label} [${rule.cond}]` : `${rule.label} [Điều kiện trống]` },
+              { label: "Địa Chỉ Đồng Bộ", value: `${baseAddress} ${building}` }
+            ],
+            residenceText,
+            licenseText
+          };
+        }
+      },
+
+      // --------------------------------------------------------------------------
+      // 🇰🇷 HÀN QUỐC (17 TỈNH/THÀNH ĐẶC BIỆT & ĐẠO TOÀN QUỐC)
+      // --------------------------------------------------------------------------
+      KR: {
+        label: "🇰🇷 HÀN QUỐC",
+        sectionTitle: "⚙️ Thiết Lập Riêng Cho Hàn Quốc (Ngẫu Nhiên 17 Tỉnh/Thành)",
+        regions: {
+          SEOUL:      { code: "11", authority: "서울특별시경찰청장", immOffice: "서울출입국·외국인청장", streets: ["서울특별시 구로구 디지털로32길", "서울특별시 영등포구 대림로", "서울특별시 마포구 양화로", "서울특별시 강남구 테헤란로"] },
+          BUSAN:      { code: "12", authority: "부산광역시경찰청장", immOffice: "부산출입국·외국인청장", streets: ["부산광역시 사상구 광장로", "부산광역시 강서구 녹산산단382로", "부산광역시 해운대구 센텀중앙로"] },
+          GYEONGGI_N: { code: "13", authority: "경기도북부경찰청장", immOffice: "양주출입국·외국인사무소장", streets: ["경기도 포천시 소흘읍 솔모루로", "경기도 파주시 문산읍 문향로", "경기도 의정부시 시민로"] },
+          INCHEON:    { code: "14", authority: "인천광역시경찰청장", immOffice: "인천출입국·외국인청장", streets: ["인천광역시 남동구 논고개로", "인천광역시 부평구 부평대로", "인천광역시 서구 원창로"] },
+          DAEGU:      { code: "15", authority: "대구광역시경찰청장", immOffice: "대구출입국·외국인청장", streets: ["대구광역시 달서구 성서공단로", "대구광역시 북구 칠곡중앙대로", "대구광역시 수성구 달구벌대로"] },
+          GWANGJU:    { code: "16", authority: "광주광역시경찰청장", immOffice: "광주출입국·외국인사무소장", streets: ["광주광역시 광산구 하남산단6번로", "광주광역시 북구 첨단과기로", "광주광역시 서구 상무중앙로"] },
+          CHUNGNAM:   { code: "17", authority: "충청남도경찰청장", immOffice: "대전출입국·외국인청장", streets: ["충청남도 천안시 서북구 성환읍 성환1로", "충청남도 아산시 둔포면 아산밸리중앙로", "충청남도 당진시 송악읍 반촌로"] },
+          GANGWON:    { code: "18", authority: "강원특별자치도경찰청장", immOffice: "춘천출입국·외국인사무소장", streets: ["강원특별자치도 춘천시 중앙로", "강원특별자치도 원주시 원문로", "강원특별자치도 강릉시 경강로"] },
+          CHUNGBUK:   { code: "19", authority: "충청북도경찰청장", immOffice: "청주출입국·외국인사무소장", streets: ["충청북도 청주시 흥덕구 직지대로", "충청북도 음성군 대소면 대금로", "충청북도 진천군 덕산읍 대하로"] },
+          JEONBUK:    { code: "20", authority: "전북특별자치도경찰청장", immOffice: "전주출입국·외국인사무소장", streets: ["전북특별자치도 전주시 덕진구 기린대로", "전북특별자치도 군산시 산단남북로", "전북특별자치도 익산시 인북로"] },
+          JEONNAM:    { code: "21", authority: "전라남도경찰청장", immOffice: "여수출입국·외국인사무소장", streets: ["전라남도 여수시 여수산단로", "전라남도 목포시 영산로", "전라남도 순천시 중앙로"] },
+          GYEONGBUK:  { code: "22", authority: "경상북도경찰청장", immOffice: "대구출입국·외국인청장", streets: ["경상북도 구미시 공단동 산호대로", "경상북도 경주시 외동읍 산업로", "경상북도 포항시 남구 포스코대로"] },
+          GYEONGNAM:  { code: "23", authority: "경상남도경찰청장", immOffice: "창원출입국·외국인사무소장", streets: ["경상남도 김해시 김해대로", "경상남도 창원시 성산구 창원대로", "경상남도 거제시 거제중앙로"] },
+          JEJU:       { code: "24", authority: "제주특별자치도경찰청장", immOffice: "제주출입국·외국인청장", streets: ["제주특별자치도 제주시 연북로", "제주특별자치도 서귀포시 일주동로"] },
+          DAEJEON:    { code: "25", authority: "대전광역시경찰청장", immOffice: "대전출입국·외국인청장", streets: ["대전광역시 유성구 대학로", "대전광역시 대덕구 대덕대로"] },
+          ULSAN:      { code: "26", authority: "울산광역시경찰청장", immOffice: "울산출입국·외국인사무소장", streets: ["울산광역시 울주군 온산읍 온산로", "울산광역시 남구 삼산로"] },
+          GYEONGGI_S: { code: "29", authority: "경기도남부경찰청장", immOffice: "수원출입국·외국인청장", streets: ["경기도 화성시 장안면 3.1만세로", "경기도 안산시 단원구 원곡로", "경기도 평택시 포승읍 평택항로", "경기도 수원시 팔달구 매산로"] }
+        },
+        generateForeignerRegNo(dob, sex) {
+          const yymmdd = Core.fmtYYMMDD(dob);
+          const year = dob.getFullYear();
+          const genderCode = year >= 2000 ? (sex === "M" ? "7" : "8") : (sex === "M" ? "5" : "6");
+          const regAgency = Core.randDigits(4);
+          const seq = Core.randInt(0, 9);
+          const base12 = `${yymmdd}${genderCode}${regAgency}${seq}`;
+          const weights = [2, 3, 4, 5, 6, 7, 8, 9, 2, 3, 4, 5];
+          let sum = 0;
+          for (let i = 0; i < 12; i++) sum += Number(base12[i]) * weights[i];
+          const checkDigit = (11 - (sum % 11)) % 10;
+          return `${yymmdd}-${genderCode}${regAgency}${seq}${checkDigit}`;
+        },
+        generate(common) {
+          const visa = document.getElementById("krVisa").value;
+          const licClass = document.getElementById("krLicClass").value;
+          const regionKey = document.getElementById("krRegion").value;
+          const condKey = document.getElementById("krCondition").value;
+
+          const regInfo = regionKey === "RANDOM"
+            ? Core.randItem(Object.values(this.regions))
+            : (this.regions[regionKey] || this.regions.GYEONGGI_S);
+
+          const manualAddr = document.getElementById("krAddress").value.trim();
+          const address = manualAddr || `${Core.randItem(regInfo.streets)} ${Core.randInt(10, 450)}번길 ${Core.randInt(1, 95)}`;
+
+          const alienRegNo = this.generateForeignerRegNo(common.dob, common.sex);
+          const visaYearsMap = { "E-9": 3, "E-7": 2, "D-2": 2, "D-4": 1, "F-2": 3, "F-5": 10, "F-6": 3 };
+          const resExp = Core.addYears(common.resIssue, visaYearsMap[visa] || 2);
+
+          const residenceText = [
+            `====================================================================`,
+            `          대한민국 법무부 - 외국인등록증 (RESIDENCE CARD)`,
+            `====================================================================`,
+            `외국인등록번호 (Reg. No.) : ${alienRegNo}`,
+            `성명 (Name)               : ${common.name.full}`,
+            `성별 (Sex)                : ${common.sex}   |   국가/지역: VIETNAM (베트남)`,
+            `체류자격 (Status)         : ${visa}`,
+            `발급일 (Issue Date)       : ${Core.fmtDate(common.resIssue, ".", true)}`,
+            `만료일 (Expiry Date)      : ${Core.fmtDate(resExp, ".", true)}`,
+            `체류지 (Address)          : ${address}`,
+            `발급기관 (Issuing Office) : ${regInfo.immOffice}`
+          ].join("\n");
+
+          const issueYY = String(common.licIssue.getFullYear()).slice(-2);
+          const licNo = `${regInfo.code}-${issueYY}-${Core.randDigits(6)}-${Core.randDigits(2)}`;
+          const photoSerial = Core.randAlphaNum(6);
+          const testStartYear = common.licIssue.getFullYear() + 10;
+          const aptPeriod = `${testStartYear}.01.01. ~ ${testStartYear}.12.31.`;
+          const condTextMap = {
+            NONE: "없음 (Trống - Không giới hạn)",
+            A: "A (자동변속기 - Chỉ lái xe số tự động AT)",
+            B: "B (교정시력 - Đeo kính khi lái xe)",
+            AB: "A, B (자동변속기, 교정시력 - Số tự động & Đeo kính)"
+          };
+
+          const licenseText = [
+            `====================================================================`,
+            `         대한민국 도로교통공단 - 자동차운전면허증 (MẶT TRƯỚC)`,
+            `====================================================================`,
+            `면허종별 (Góc trái trên)  : ${licClass}`,
+            `자동차운전면허증          : ${licNo}`,
+            `성명 (Name)               : ${common.name.full}`,
+            `외국인등록번호 (Reg. No.) : ${alienRegNo}`,
+            `주소 (Address)            : ${address}`,
+            `적성검사 기간 (Kiểm tra)  : ${aptPeriod}`,
+            `조건 (Điều kiện bằng)     : ${condTextMap[condKey]}`,
+            `암호일련번호 (Mã ảnh nhỏ) : ${photoSerial}`,
+            `발급일자 / 발급기관       : ${Core.fmtDate(common.licIssue, ".", true)}.  ${regInfo.authority}`,
+            ``,
+            `====================================================================`,
+            `         대한민국 도로교통공단 - 자동차운전면허증 (MẶT SAU)`,
+            `====================================================================`,
+            `   년   월   일     |         기재사항 변경         |    확인 인`,
+            `....................|...............................|..............`,
+            `                    |                               |`,
+            `....................|...............................|..............`,
+            `- 도로교통공단 : http://www.koroad.or.kr   ☎ 1577-1120`
+          ].join("\n");
+
+          return {
+            summary: [
+              { label: "Số Ngoại Kiều (ARC)", value: alienRegNo },
+              { label: "Số Bằng Lái / Mã Ảnh", value: `${licNo} (${photoSerial})` },
+              { label: "Hạng Bằng & Hạn Đổi", value: `${licClass} (${testStartYear})` },
+              { label: "Địa Chỉ Đồng Bộ", value: address }
+            ],
+            residenceText,
+            licenseText
+          };
+        }
+      },
+
+      // --------------------------------------------------------------------------
+      // 🇲🇾 MALAYSIA (TOÀN BỘ 13 BANG TÂY & ĐÔNG MALAYSIA)
+      // --------------------------------------------------------------------------
+      MY: {
+        label: "🇲🇾 MALAYSIA",
+        sectionTitle: "⚙️ Thiết Lập Riêng Cho Malaysia (Ngẫu Nhiên Toàn Quốc Malaysia)",
+        states: {
+          "SELANGOR":        { jpjCode: "JPJL6", immOffice: "JABATAN IMIGRESEN NEGERI SELANGOR (SHAH ALAM)", zip: "48000", city: "RAWANG, SELANGOR", streets: ["JLN BJ 7, TAMAN PERINDUSTRIAN BELMAS JOHAN", "JLN UTARID U5/14, BANDAR PINGGIRAN SUBANG", "PERSIARAN SELANGOR, SEKSYEN 15"], employers: ["TOP GLOVE SDN BHD", "HARTALEGA NGC SDN BHD", "PROTON HOLDINGS BERHAD"] },
+          "KUALA LUMPUR":    { jpjCode: "JPJW1", immOffice: "JABATAN IMIGRESEN W.P. KUALA LUMPUR (JALAN DUTA)", zip: "55100", city: "KUALA LUMPUR, W.P. KUALA LUMPUR", streets: ["JLN TUN RAZAK, TAMAN MALURI", "JLN AMPANG, KAMPUNG DATUK KERAMAT", "JLN KUCHAI LAMA, TAMAN CONTINENTAL"], employers: ["SUNWAY CONSTRUCTION SDN BHD", "IJM CORPORATION BERHAD", "BERJAYA TIMES SQUARE SDN BHD"] },
+          "JOHOR":           { jpjCode: "JPJJ1", immOffice: "JABATAN IMIGRESEN NEGERI JOHOR (SETIA TROPIKA)", zip: "81500", city: "JOHOR BAHRU, JOHOR", streets: ["JLN INDUSTRI 4, TAMAN PERINDUSTRIAN PEKAN NENAS", "JLN TEBRAU, TAMAN CENTURY", "JLN PASIR GUDANG, KAWASAN PERINDUSTRIAN"], employers: ["VS INDUSTRY BERHAD", "ATA IMS BERHAD", "JOHOR PORT BERHAD"] },
+          "PENANG":          { jpjCode: "JPJP1", immOffice: "JABATAN IMIGRESEN NEGERI PULAU PINANG (SEBERANG JAYA)", zip: "13600", city: "PERAI, PULAU PINANG", streets: ["LORONG PERUSAHAAN 6, KAWASAN PERINDUSTRIAN PERAI", "JLN BAYAN LEPAS, ZON PERINDUSTRIAN BEBAS"], employers: ["JABIL CIRCUIT SDN BHD", "INTEL TECHNOLOGY SDN BHD", "INARI AMERTRON BERHAD"] },
+          "PERAK":           { jpjCode: "JPJA1", immOffice: "JABATAN IMIGRESEN NEGERI PERAK (IPOH)", zip: "31400", city: "IPOH, PERAK", streets: ["JLN TASEK TIMUR 14, TAMAN TASEK INDRA", "JLN KUALA KANGSAR, TAMAN WING ONN"], employers: ["KOSSAN RUBBER INDUSTRIES BHD", "CARSEM (M) SDN BHD"] },
+          "NEGERI SEMBILAN": { jpjCode: "JPJN1", immOffice: "JABATAN IMIGRESEN NEGERI SEMBILAN (SEREMBAN)", zip: "71800", city: "NILAI, NEGERI SEMBILAN", streets: ["JLN NILAI 3/2, KAWASAN PERINDUSTRIAN NILAI", "JLN RASAH, TAMAN RASAH JAYA"], employers: ["SIME DARBY PLANTATION BHD", "SAMSUNG SDI ENERGY MALAYSIA"] },
+          "MELAKA":          { jpjCode: "JPJM1", immOffice: "JABATAN IMIGRESEN NEGERI MELAKA (AYER KEROH)", zip: "75450", city: "AYER KEROH, MELAKA", streets: ["JLN TASIK UTAMA 4, MEDAN NIAGA TASIK UTAMA", "JLN BATU BERENDAM, TAMAN MERDEKA"], employers: ["INFINEON TECHNOLOGIES (MALAYSIA)", "TEXAS INSTRUMENTS MALAYSIA"] },
+          "PAHANG":          { jpjCode: "JPJC1", immOffice: "JABATAN IMIGRESEN NEGERI PAHANG (KUANTAN)", zip: "25300", city: "KUANTAN, PAHANG", streets: ["JLN BESERAH, TAMAN ALOR AKAR", "JLN GEBENG 2/6, KAWASAN PERINDUSTRIAN GEBENG"], employers: ["ALLIANCE STEEL (M) SDN BHD", "LYNAS MALAYSIA SDN BHD"] },
+          "KEDAH":           { jpjCode: "JPJK1", immOffice: "JABATAN IMIGRESEN NEGERI KEDAH (ALOR SETAR)", zip: "09000", city: "KULIM, KEDAH", streets: ["JLN HI-TECH 6, KULIM HI-TECH PARK", "JLN STADIUM, ALOR SETAR"], employers: ["FIRST SOLAR MALAYSIA SDN BHD", "OSRAM OPTO SEMICONDUCTORS"] },
+          "KELANTAN":        { jpjCode: "JPJD1", immOffice: "JABATAN IMIGRESEN NEGERI KELANTAN (KOTA BHARU)", zip: "15200", city: "KOTA BHARU, KELANTAN", streets: ["JLN PENGKALAN CHEPA, TAMAN BENDAHARA", "JLN SULTAN YAHYA PETRA"], employers: ["KELANTAN UTILITIES MUBAAHARA", "EAST COAST ECONOMIC CORP"] },
+          "TERENGGANU":      { jpjCode: "JPJT1", immOffice: "JABATAN IMIGRESEN NEGERI TERENGGANU (KUALA TERENGGANU)", zip: "24000", city: "KEMAMAN, TERENGGANU", streets: ["JLN JAKAR, KAWASAN PERINDUSTRIAN TELUK KALONG", "JLN SULTAN OMAR"], employers: ["PETRONAS CHEMICALS GROUP", "EASTERN PACIFIC INDUSTRIAL"] },
+          "SABAH":           { jpjCode: "JPJS1", immOffice: "JABATAN IMIGRESEN NEGERI SABAH (KOTA KINABALU)", zip: "88450", city: "KOTA KINABALU, SABAH", streets: ["JLN SEPANGGAR, TAMAN INDAH PERMAI", "JLN LINTAS, KOLOMBONG"], employers: ["SABAH ENERGY CORPORATION", "KKIP POWER SDN BHD"] },
+          "SARAWAK":         { jpjCode: "JPJQ1", immOffice: "JABATAN IMIGRESEN NEGERI SARAWAK (KUCHING)", zip: "93450", city: "KUCHING, SARAWAK", streets: ["JLN PENDING, KAWASAN PERINDUSTRIAN PENDING", "JLN TUN JUGAH, TAMAN BDC"], employers: ["PRESS METAL BINTULU SDN BHD", "SARAWAK ENERGY BERHAD"] }
+        },
+        vnToMyRules: {
+          B:  { kelas: "D",       desc: "D — Motokar BTM < 3500 KG (Ô tô con MT/AT)", label: "Hạng B / B2 (VN) ➔ Kelas D (JPJ)" },
+          B1: { kelas: "DA",      desc: "DA — Motokar Tanpa Pedal Klac BTM < 3500 KG (Ô tô tự động AT)", label: "Hạng B1 (VN) ➔ Kelas DA [AT] (JPJ)" },
+          A1: { kelas: "B2",      desc: "B2 — Motosikal Tidak Melebihi 250 SP (Mô tô < 250cc)", label: "Hạng A1 (VN) ➔ Kelas B2 (JPJ)" },
+          A:  { kelas: "B",       desc: "B — Motosikal Melebihi 500 SP (Mô tô phân khối lớn > 500cc)", label: "Hạng A / A2 (VN) ➔ Kelas B (JPJ)" },
+          C1: { kelas: "E1",      desc: "E1 — Motokar Berat BTM < 7500 KG (Xe tải hạng trung)", label: "Hạng C1 (VN) ➔ Kelas E1 (JPJ)" },
+          C:  { kelas: "E",       desc: "E — Motokar Berat BTM > 7500 KG (Xe tải nặng / Container)", label: "Hạng C / CE (VN) ➔ Kelas E (JPJ)" },
+          D:  { kelas: "E (PSV)", desc: "E + PSV — Kenderaan Perkhidmatan Awam (Xe khách thương mại)", label: "Hạng D1 / D2 / D (VN) ➔ Kelas E + PSV (JPJ)" }
+        },
+        generate(common) {
+          const vnClass = document.getElementById("myVnClass").value;
+          const passType = document.getElementById("myPassType").value;
+          const passportRaw = Core.cleanText(document.getElementById("myPassport").value) || "C8272875";
+          const licYears = Number(document.getElementById("myLicYears").value);
+          const stateKey = document.getElementById("myState").value;
+          const sector = document.getElementById("mySector").value;
+
+          const stateInfo = stateKey === "RANDOM"
+            ? Core.randItem(Object.values(this.states))
+            : (this.states[stateKey] || this.states.SELANGOR);
+          const convRule = this.vnToMyRules[vnClass];
+
+          const manualAddr = document.getElementById("myAddress").value.trim().toUpperCase();
+          const address = manualAddr || `NO. ${Core.randInt(1, 180)} ${Core.randItem(stateInfo.streets)}, ${stateInfo.zip} ${stateInfo.city}`;
+
+          const employer = Core.randItem(stateInfo.employers);
+          const ikadNo = `MY${Core.randDigits(10)}`;
+          const stickerNo = `PLKS/${common.resIssue.getFullYear()}/${Core.randDigits(7)}`;
+          const passYears = passType.includes("LONG TERM") ? 5 : (passType.includes("EMPLOYMENT PASS") ? 2 : 1);
+          const resExp = Core.addYears(common.resIssue, passYears);
+
+          const residenceText = [
+            `====================================================================`,
+            `   KERAJAAN MALAYSIA - JABATAN IMIGRESEN MALAYSIA (i-KAD / PLKS)`,
+            `                 FOREIGN WORKER / EXPATRIATE CARD`,
+            `====================================================================`,
+            `No. Siri i-Kad           : ${ikadNo}`,
+            `No. Pelekat / Visa Ref.  : ${stickerNo}`,
+            `Nama Penuh (Full Name)   : ${common.name.full}`,
+            `No. Pasport (Passport)   : ${passportRaw}`,
+            `Warganegara / Jantina    : VIETNAM (VNM)  |  ${common.sex === "M" ? "LELAKI (M)" : "PEREMPUAN (F)"}`,
+            `Tarikh Lahir (DOB)       : ${Core.fmtDate(common.dob)}`,
+            `Jenis Pas (Pass Type)    : ${passType}`,
+            `Sektor / Jawatan         : ${sector}`,
+            `Majikan (Employer)       : ${employer}`,
+            `Alamat Majikan / Kediaman: ${address}`,
+            `Tarikh Dikeluarkan       : ${Core.fmtDate(common.resIssue)}`,
+            `Sah Sehingga (Valid Till): ${Core.fmtDate(resExp)}`,
+            `Pejabat Pengeluar        : ${stateInfo.immOffice}`
+          ].join("\n");
+
+          const jpjIdentityNo = passportRaw.endsWith("VNM") ? passportRaw : `${passportRaw}VNM`;
+
+          const expYear = common.licIssue.getFullYear() + licYears;
+          const expMonth = common.dob.getMonth();
+          const maxDayInMonth = new Date(expYear, expMonth + 1, 0).getDate();
+          const expDay = Math.min(common.dob.getDate(), maxDayInMonth);
+          const licExp = new Date(expYear, expMonth, expDay);
+
+          const backSerialNo = `A${Core.pad(Core.randInt(10000, 9999999), 8)}`;
+          const backRegCode = Core.randDigits(6);
+          const backSecurityCode = `${Core.randMixedAlpha(5)}VHN`;
+
+          const addressLines = address.split(",").map(s => s.trim());
+
+          const licenseText = [
+            `====================================================================`,
+            `           LESEN MEMANDU / DRIVING LICENCE — MALAYSIA (MẶT TRƯỚC)`,
+            `                 JABATAN PENGANGKUTAN JALAN (JPJ)`,
+            `====================================================================`,
+            `Nama / Name              : ${common.name.full}`,
+            `No. Pengenalan / ID No.  : ${jpjIdentityNo}`,
+            `Tarikh Lahir / DOB       : ${Core.fmtDate(common.dob)}`,
+            `Warganegara / Nationality: VIETNAM`,
+            `Kelas / Class            : ${convRule.kelas}`,
+            `Tempoh / Validity        : ${Core.fmtDate(common.licIssue)} - ${Core.fmtDate(licExp)} (Neo ngày sinh nhật)`,
+            `Alamat / Address         : ${addressLines.join("\n                           ")}`,
+            `Quy đổi từ bằng VN       : ${convRule.label}`,
+            ``,
+            `====================================================================`,
+            `       KELAS LESEN MEMANDU / DRIVING LICENCE CLASSES (MẶT SAU)`,
+            `====================================================================`,
+            `Mã hồ sơ (Góc trên trái) : ${backRegCode}`,
+            `Mã bảo mật (Dưới mã HS)  : ${backSecurityCode}`,
+            `Số phôi thẻ (Góc phải)   : ${backSerialNo}`,
+            `Mã chi nhánh JPJ         : ${stateInfo.jpjCode}`,
+            `Người ký xác nhận        : Ketua Pengarah Pengangkutan Jalan`
+          ].join("\n");
+
+          return {
+            summary: [
+              { label: "Identity No. (JPJ)", value: jpjIdentityNo },
+              { label: "Kelas & Hạn (Neo SN)", value: `${convRule.kelas} (${Core.fmtDate(common.licIssue)} - ${Core.fmtDate(licExp)})` },
+              { label: "Mã Mặt Sau JPJ", value: `${backSerialNo} | ${stateInfo.jpjCode} | ${backSecurityCode}` },
+              { label: "Địa Chỉ Đồng Bộ", value: address }
+            ],
+            residenceText,
+            licenseText
+          };
+        }
+      },
+
+      // --------------------------------------------------------------------------
+      // 🇰🇭 CAMPUCHIA (NGẪU NHIÊN KHẮP CÁC TỈNH/THÀNH CAMPUCHIA)
+      // --------------------------------------------------------------------------
+      KH: {
+        label: "🇰🇭 CAMPUCHIA",
+        sectionTitle: "⚙️ Thiết Lập Riêng Cho Campuchia (Ngẫu Nhiên Toàn Quốc MPWT & MLVT)",
+        provinces: [
+          { key: "PHNOM PENH",        kh: "រាជធានីភ្នំពេញ",      en: "Phnom Penh",        areas: ["Khan Chamkarmon", "Khan Daun Penh", "Khan Toul Kork", "Khan Sen Sok", "Khan Meanchey"] },
+          { key: "SIEM REAP",         kh: "ខេត្តសៀមរាប",        en: "Siem Reap",         areas: ["Krong Siem Reap", "Sangkat Svay Dangkum", "Sangkat Sala Kamreuk"] },
+          { key: "PREAH SIHANOUK",    kh: "ខេត្តព្រះសីហនុ",     en: "Preah Sihanouk",    areas: ["Krong Preah Sihanouk", "Sangkat Buon", "Sangkat Bei"] },
+          { key: "BATTAMBANG",        kh: "ខេត្តបាត់ដំបង",       en: "Battambang",        areas: ["Krong Battambang", "Sangkat Svay Por", "Sangkat Rattanak"] },
+          { key: "KAMPONG CHAM",      kh: "ខេត្តកំពង់ចាម",       en: "Kampong Cham",      areas: ["Krong Kampong Cham", "Sangkat Veal Vong", "Sangkat Sambour Meas"] },
+          { key: "KANDAL",            kh: "ខេត្តកណ្តាល",         en: "Kandal",            areas: ["Krong Ta Khmau", "Sangkat Ta Khmau", "Kien Svay"] },
+          { key: "SVAY RIENG",        kh: "ខេត្តស្វាយរៀង",       en: "Svay Rieng",        areas: ["Krong Bavet", "Krong Svay Rieng", "Sangkat Bavet"] },
+          { key: "BANTEAY MEANCHEY",  kh: "ខេត្តបន្ទាយមានជ័យ",    en: "Banteay Meanchey",  areas: ["Krong Poipet", "Krong Serei Saophoan", "Sangkat Poipet"] },
+          { key: "KAMPOT",            kh: "ខេត្តកំពត",          en: "Kampot",            areas: ["Krong Kampot", "Sangkat Kampong Kandal", "Krong Bokor"] },
+          { key: "TAKEO",             kh: "ខេត្តតាកែវ",         en: "Takeo",             areas: ["Krong Doun Kaev", "Sangkat Roka Knong", "Bati"] },
+          { key: "KAMPONG SPEU",      kh: "ខេត្តកំពង់ស្ពឺ",      en: "Kampong Speu",      areas: ["Krong Chbar Mon", "Odongk", "Samraong Tong"] },
+          { key: "KAMPONG THOM",      kh: "ខេត្តកំពង់ធំ",       en: "Kampong Thom",      areas: ["Krong Stueng Saen", "Sangkat Damrei Choan Khla"] },
+          { key: "PURSAT",            kh: "ខេត្តពោធិ៍សាត់",      en: "Pursat",            areas: ["Krong Pursat", "Sangkat Phteah Prey"] },
+          { key: "KRATIE",            kh: "ខេត្តក្រចេះ",        en: "Kratie",            areas: ["Krong Kratie", "Sangkat Krakor"] },
+          { key: "KOH KONG",          kh: "ខេត្តកោះកុង",        en: "Koh Kong",            areas: ["Krong Khemarak Phoumin", "Sangkat Smach Mean Chey"] }
+        ],
+        enterprisesByPos: {
+          "SELF EMPLOYED": ["SELF EMPLOYED"],
+          "MANAGER": ["WING BANK (CAMBODIA) PLC", "SMART AXIATA CO., LTD", "CANADIA BANK PLC", "CHIP MONG GROUP CO., LTD"],
+          "ENGINEER": ["ROYAL RAILWAY CAMBODIA", "CAMBODIA AIRPORT INVESTMENT CO., LTD", "L.Y.P GROUP CO., LTD"],
+          "TECHNICIAN": ["METFONE (VIETTEL CAMBODIA PTE., LTD)", "CELLCARD (CAMGSM PLC)", "ELECTRICITE DU CAMBODGE"],
+          "STAFF": ["NAGA CORP LTD", "ACLEDABANK PLC", "PRINCE HOLDING GROUP"],
+          "CHEF": ["SOKHA PHNOM PENH HOTEL", "RAFFLES HOTEL LE ROYAL", "ROSEWOOD PHNOM PENH"]
+        },
+        vnToKhRules: {
+          A1: { khmer: "ក",  code: "A",  color: "Hồng (Pink)",       stdYears: 10, autoCond: "",                          label: "Hạng A1 (VN) ➔ ក | A (Campuchia)" },
+          A:  { khmer: "ក",  code: "A",  color: "Hồng (Pink)",       stdYears: 10, autoCond: "",                          label: "Hạng A / A2 (VN) ➔ ក | A (Campuchia)" },
+          B1: { khmer: "ខ",  code: "B",  color: "Vàng (Yellow)",     stdYears: 10, autoCond: "AUTOMATIC TRANSMISSION ONLY", label: "Hạng B1 (VN) ➔ ខ | B [AT] (Campuchia)" },
+          B:  { khmer: "ខ",  code: "B",  color: "Vàng (Yellow)",     stdYears: 10, autoCond: "",                          label: "Hạng B / B2 (VN) ➔ ខ | B (Campuchia)" },
+          C1: { khmer: "គ",  code: "C",  color: "Đỏ (Red)",          stdYears: 5,  autoCond: "",                          label: "Hạng C1 (VN) ➔ គ | C (Campuchia)" },
+          C:  { khmer: "គ",  code: "C",  color: "Đỏ (Red)",          stdYears: 5,  autoCond: "",                          label: "Hạng C (VN) ➔ គ | C (Campuchia)" },
+          D1: { khmer: "ឃ១", code: "D1", color: "Xanh lá (Green)",   stdYears: 5,  autoCond: "",                          label: "Hạng D1 (VN) ➔ ឃ១ | D1 (Campuchia)" },
+          D2: { khmer: "ឃ២", code: "D2", color: "Xanh dương (Blue)", stdYears: 5,  autoCond: "",                          label: "Hạng D2 / D / E (VN) ➔ ឃ២ | D2 (Campuchia)" },
+          BE: { khmer: "ងខ", code: "BE", color: "Tím (Purple)",      stdYears: 5,  autoCond: "",                          label: "Hạng BE (VN) ➔ ងខ | BE (Campuchia)" },
+          CE: { khmer: "ងគ", code: "CE", color: "Tím (Purple)",      stdYears: 5,  autoCond: "",                          label: "Hạng C1E / CE / FC (VN) ➔ ងគ | CE (Campuchia)" },
+          DE: { khmer: "ងឃ", code: "DE", color: "Tím (Purple)",      stdYears: 5,  autoCond: "",                          label: "Hạng D1E / DE (VN) ➔ ងឃ | DE (Campuchia)" }
+        },
+        generate(common) {
+          const vnClass = document.getElementById("khVnClass").value;
+          const licValidityMode = document.getElementById("khLicValidity").value;
+          const provKey = document.getElementById("khProvince").value;
+          const position = document.getElementById("khPosition").value;
+          const passportNo = Core.cleanText(document.getElementById("khPassport").value) || "E04724964";
+          const specCondKey = document.getElementById("khSpecialCond").value;
+
+          const provInfo = provKey === "RANDOM"
+            ? Core.randItem(this.provinces)
+            : (this.provinces.find(p => p.key === provKey) || this.provinces[0]);
+          const area = Core.randItem(provInfo.areas);
+          const address = `No. ${Core.randInt(1, 250)}, St. ${Core.randInt(50, 598)}, ${area}, ${provInfo.en}`;
+
+          const convRule = this.vnToKhRules[vnClass];
+          const enterprisePool = this.enterprisesByPos[position] || ["SELF EMPLOYED"];
+          const enterprise = Core.randItem(enterprisePool);
+
+          const expYear = common.resIssue.getMonth() >= 6 ? common.resIssue.getFullYear() + 1 : common.resIssue.getFullYear();
+          const mlvtExp = new Date(expYear, 11, 31);
+
+          const fwcmsYear = mlvtExp.getFullYear();
+          const mlvtIdNo = `SVNMP00${Core.randDigits(6)}`;
+          const sexEn = common.sex === "M" ? "Male" : "Female";
+
+          const residenceText = [
+            `====================================================================`,
+            `   ប័ណ្ណសម្គាល់ការងារជនបរទេស - FOREIGN EMPLOYMENT CARD (MẶT TRƯỚC)`,
+            `          MINISTRY OF LABOUR AND VOCATIONAL TRAINING (MLVT)`,
+            `====================================================================`,
+            `ឈ្មោះ Name                : ${common.name.full}`,
+            `ភេទ Gender               : ${sexEn}    |    សញ្ជាតិ Nationality : Vietnamese`,
+            `ថ្ងៃខែឆ្នាំកំណើត DOB       : ${Core.fmtDateEn(common.dob)}`,
+            `មុខរបរ Position           : ${position}`,
+            `អង្គភាព Enterprise Name    : ${enterprise}`,
+            `អាសយដ្ឋាន Address         : ${address}`,
+            `ផុតកំណត់ Expired Date     : ${Core.fmtDateEn(mlvtExp)} (Chuẩn 31 Dec)`,
+            `--------------------------------------------------------------------`,
+            `MÃ QUẢN LÝ & XÁC NHẬN:`,
+            `Năm quản lý              : FWCMS - ${fwcmsYear}`,
+            `ID NO. (Số thẻ MLVT)     : ${mlvtIdNo}`,
+            `Nơi cấp & Ngày cấp       : ${provInfo.kh} ${provInfo.en} ${Core.fmtDateEn(common.resIssue)}`,
+            `Người ký & Dấu mộc       : រដ្ឋមន្ត្រី Minister — ហេង សួរ (HENG SOUR)`,
+            `Tra cứu QR chính thức    : https://fwcms.mlvt.gov.kh`
+          ].join("\n");
+
+          const validYears = licValidityMode === "1YEAR" ? 1 : convRule.stdYears;
+          const licExp = Core.addYears(common.licIssue, validYears);
+          const cardCode = `${convRule.code}.${Core.pad(Core.randInt(100000, 9999999), 8)}`;
+
+          let finalCond = "";
+          if (specCondKey === "AUTO") finalCond = convRule.autoCond;
+          else if (specCondKey === "AT") finalCond = "AUTOMATIC TRANSMISSION ONLY";
+          else if (specCondKey === "GLASSES") finalCond = "CORRECTIVE LENSES";
+
+          const licenseText = [
+            `====================================================================`,
+            `     ព្រះរាជាណាចក្រកម្ពុជា - KINGDOM OF CAMBODIA (MPWT - MẶT TRƯỚC)`,
+            `                   បណ្ណបើកបរ / DRIVING LICENSE`,
+            `====================================================================`,
+            `លេខបណ្ណ CardCode          : ${cardCode}`,
+            `គោត្តនាម និង នាម           : ${common.name.full}`,
+            `Surname & Name           : ${common.name.full}`,
+            `ភេទ Sex                  : ${common.sex}`,
+            `សញ្ជាតិ Nationality       : វៀតណាម  |  Vietnamese`,
+            `ថ្ងៃខែឆ្នាំកំណើត DOB       : ${Core.fmtDate(common.dob, "-")}`,
+            `ID (Số Hộ Chiếu dưới ảnh): ID : ${passportNo}`,
+            `អាសយដ្ឋាន Address         : ${address}`,
+            `ប្រភេទ Categories         : [ ${convRule.khmer} | ${convRule.code} ] (Ô màu ${convRule.color})`,
+            `លក្ខណៈពិសេស Special Cond. : ${finalCond || "(Trống)"}`,
+            `ថ្ងៃចេញបណ្ណ Issue Date    : ${Core.fmtDate(common.licIssue, "-")}`,
+            `ថ្ងៃផុតកំណត់ Expiry Date   : ${Core.fmtDate(licExp, "-")} (Hiệu lực ${validYears} năm)`,
+            `Nơi cấp (MPWT Branch)    : ${provInfo.kh} (${provInfo.en})`
+          ].join("\n");
+
+          return {
+            summary: [
+              { label: "Tỉnh / TP Đồng Bộ", value: `${provInfo.en} (${provInfo.kh})` },
+              { label: "ID Thẻ MLVT (FWCMS)", value: `${mlvtIdNo} (${fwcmsYear})` },
+              { label: "Hạng KH & Thời Hạn", value: `${convRule.khmer} | ${convRule.code} (${validYears} năm ➔ ${Core.fmtDate(licExp, "-")})` },
+              { label: "Địa Chỉ Đồng Bộ", value: address }
+            ],
+            residenceText,
+            licenseText
+          };
+        }
+      },
+
+      // --------------------------------------------------------------------------
+      // 🇩🇪 ĐỨC (TOÀN BỘ 16 BANG LIÊN BANG ĐỨC)
+      // --------------------------------------------------------------------------
+      DE: {
+        label: "🇩🇪 ĐỨC (GERMANY)",
+        sectionTitle: "⚙️ Thiết Lập Riêng Cho Đức (Ngẫu Nhiên Toàn Quốc 16 Bang)",
+        authorities: {
+          BERLIN:     { office: "LABO Berlin (Fahrerlaubnisbehörde)", issuerShort: "LANDESAMT FÜR EINWANDERUNG BERLIN", zip: "10117", city: "BERLIN", streets: ["FRIEDRICHSTRASSE", "KARL-MARX-ALLEE", "KURFÜRSTENDAMM", "PRENZLAUER ALLEE"], prefix: "B072" },
+          HAMBURG:    { office: "Landesbetrieb Verkehr Hamburg-Nord", issuerShort: "FREIE UND HANSESTADT HAMBURG", zip: "22089", city: "HAMBURG", streets: ["WANDSBEKER CHAUSSEE", "MÖNCKEBERGSTRASSE", "ALTONAER BAHNHOFSTRASSE"], prefix: "F010" },
+          MUNICH:     { office: "Kreisverwaltungsreferat München", issuerShort: "LANDESHAUPTSTADT MÜNCHEN", zip: "80331", city: "MÜNCHEN", streets: ["SONNENSTRASSE", "LEOPOLDSTRASSE", "LANDSBERGER STRASSE"], prefix: "M091" },
+          FRANKFURT:  { office: "Ordnungsamt Frankfurt am Main", issuerShort: "STADT FRANKFURT AM MAIN", zip: "60313", city: "FRANKFURT AM MAIN", streets: ["ZEIL", "HANAUER LANDSTRASSE", "MAINZER LANDSTRASSE"], prefix: "F064" },
+          DRESDEN:    { office: "Fahrerlaubnisbehörde Dresden", issuerShort: "LANDESHAUPTSTADT DRESDEN", zip: "01069", city: "DRESDEN", streets: ["PRAGER STRASSE", "KEHLER STRASSE", "BAUTZNER STRASSE"], prefix: "D146" },
+          LEIPZIG:    { office: "Fahrerlaubnisbehörde Leipzig", issuerShort: "STADT LEIPZIG", zip: "04109", city: "LEIPZIG", streets: ["GRIMMAISCHE STRASSE", "KARL-LIEBKNECHT-STRASSE", "EISENBAHNSTRASSE"], prefix: "L147" },
+          STUTTGART:  { office: "Amt für öffentliche Ordnung Stuttgart", issuerShort: "LANDESHAUPTSTADT STUTTGART", zip: "70173", city: "STUTTGART", streets: ["KÖNIGSTRASSE", "NECKARSTRASSE", "THEODOR-HEUSS-STRASSE"], prefix: "S081" },
+          COLOGNE:    { office: "Fahrerlaubnisbehörde Stadt Köln", issuerShort: "STADT KÖLN", zip: "50667", city: "KÖLN", streets: ["HOHE STRASSE", "EHRENSTRASSE", "VENLOER STRASSE"], prefix: "K053" },
+          DUSSELDORF: { office: "Straßenverkehrsamt Düsseldorf", issuerShort: "LANDESHAUPTSTADT DÜSSELDORF", zip: "40213", city: "DÜSSELDORF", streets: ["KÖNIGSALLEE", "SCHADOWSTRASSE", "FRIEDRICHSTRASSE"], prefix: "D051" },
+          HANNOVER:   { office: "Fahrerlaubnisbehörde Region Hannover", issuerShort: "LANDESHAUPTSTADT HANNOVER", zip: "30159", city: "HANNOVER", streets: ["GEORGSTRASSE", "LISTER MEILE", "VAHRENWALDER STRASSE"], prefix: "H032" },
+          BREMEN:     { office: "Stadtamt Bremen (Fahrerlaubnis)", issuerShort: "FREIE HANSESTADT BREMEN", zip: "28195", city: "BREMEN", streets: ["OBERSTRASSE", "OSTERDEICH", "BAHNHOFSTRASSE"], prefix: "B040" },
+          ERFURT:     { office: "Bürgeramt Erfurt (Fahrerlaubnis)", issuerShort: "LANDESHAUPTSTADT ERFURT", zip: "99084", city: "ERFURT", streets: ["ANGER", "MAGDEBURGER ALLEE", "WEIMARISCHE STRASSE"], prefix: "E160" },
+          MAGDEBURG:  { office: "Fahrerlaubnisbehörde Magdeburg", issuerShort: "LANDESHAUPTSTADT MAGDEBURG", zip: "39104", city: "MAGDEBURG", streets: ["BREITER WEG", "ERNST-REUTER-ALLEE", "LÜBECKER STRASSE"], prefix: "M150" },
+          ROSTOCK:    { office: "Fahrerlaubnisbehörde Rostock", issuerShort: "HANSESTADT ROSTOCK", zip: "18055", city: "ROSTOCK", streets: ["KRÖPELINER STRASSE", "DOBERANER STRASSE", "LANGE STRASSE"], prefix: "R130" },
+          KIEL:       { office: "Fahrerlaubnisbehörde Landeshauptstadt Kiel", issuerShort: "LANDESHAUPTSTADT KIEL", zip: "24103", city: "KIEL", streets: ["HOLSTENSTRASSE", "SOPHIENBLATT", "ECKERNFÖRDER STRASSE"], prefix: "K010" }
+        },
+        vnToGermanRules: {
+          B:  { label: "Hạng B / B2 (Việt Nam) ➔ AM / B / L (Đức)", line9: "AM/B/L", cats: ["AM", "B", "L"], years: 15, code12: "70.VN (Umschreibung)" },
+          B1: { label: "Hạng B1 (Việt Nam) ➔ AM / B / L [Mã 78 AT] (Đức)", line9: "AM/B/L", cats: ["AM", "B", "L"], years: 15, code12: "78 (Automatik), 70.VN" },
+          A1: { label: "Hạng A1 (Việt Nam) ➔ AM / A1 (Đức)", line9: "AM/A1", cats: ["AM", "A1"], years: 15, code12: "70.VN (Umschreibung)" },
+          A:  { label: "Hạng A / A2 (Việt Nam) ➔ AM / A1 / A2 / A (Đức)", line9: "AM/A1/A2/A", cats: ["AM", "A1", "A2", "A"], years: 15, code12: "70.VN (Umschreibung)" },
+          C1: { label: "Hạng C1 (Việt Nam) ➔ AM / B / C1 / L (Đức)", line9: "AM/B/C1/L", cats: ["AM", "B", "C1", "L"], years: 5, code12: "70.VN (Umschreibung)" },
+          C:  { label: "Hạng C (Việt Nam) ➔ AM / B / C1 / C / L (Đức)", line9: "AM/B/C1/C/L", cats: ["AM", "B", "C1", "C", "L"], years: 5, code12: "70.VN (Umschreibung)" },
+          D:  { label: "Hạng D / E (Việt Nam) ➔ AM / B / C1 / C / D1 / D / L (Đức)", line9: "AM/B/C1/C/D1/D/L", cats: ["AM", "B", "C1", "C", "D1", "D", "L"], years: 5, code12: "70.VN (Umschreibung)" }
+        },
+        generate(common) {
+          const vnClass = document.getElementById("deVnClass").value;
+          const permitType = document.getElementById("dePermitType").value;
+          const authKey = document.getElementById("deAuthority").value;
+          const eyeColor = document.getElementById("deEye").value;
+
+          const authInfo = authKey === "RANDOM"
+            ? Core.randItem(Object.values(this.authorities))
+            : (this.authorities[authKey] || this.authorities.BERLIN);
+          const convRule = this.vnToGermanRules[vnClass];
+
+          const manualAddr = document.getElementById("deAddress").value.trim().toUpperCase();
+          const address = manualAddr || `${Core.randItem(authInfo.streets)} ${Core.randInt(1, 220)}, ${authInfo.zip} ${authInfo.city}`;
+
+          const eatNo = `Y${Core.randAlphaNum(8)}`;
+          const canNo = Core.randDigits(6);
+          const stayYears = permitType === "NIEDERLASSUNGSERLAUBNIS" ? 10 : (permitType === "BLAUE KARTE EU" ? 4 : 3);
+          const resExp = Core.addYears(common.resIssue, stayYears);
+
+          const mrz1 = `ARDEU${eatNo}${Core.icaoCheckDigit(eatNo)}<<<<<<<<<<<<<<<`;
+          const mrz2 = `${Core.fmtYYMMDD(common.dob)}${Core.icaoCheckDigit(Core.fmtYYMMDD(common.dob))}${common.sex}${Core.fmtYYMMDD(resExp)}${Core.icaoCheckDigit(Core.fmtYYMMDD(resExp))}VNM<<<<<<<<<<<0`.slice(0, 30);
+          const mrz3 = Core.buildMrzName(common.name.surname, common.name.givenName, 30);
+
+          const residenceText = [
+            `====================================================================`,
+            `      BUNDESREPUBLIK DEUTSCHLAND - AUFENTHALTSTITEL (eAT CARD)`,
+            `====================================================================`,
+            `Kartennummer (eAT No.)   : ${eatNo}   |   CAN: ${canNo}`,
+            `Name / Vorname           : ${common.name.surname} / ${common.name.givenName}`,
+            `Geschlecht / Staatsang.  : ${common.sex} / VNM (VIETNAM)`,
+            `Geburtsdatum / -ort      : ${Core.fmtDate(common.dob, " ")} — ${common.pob}`,
+            `Art des Titels           : ${permitType}`,
+            `Anmerkungen (Ghi chú)    : ERWERBSTÄTIGKEIT GESTATTET (Được phép lao động)`,
+            `Ausstellungsdatum        : ${Core.fmtDate(common.resIssue, " ")}`,
+            `Gültig bis (Expiry Date) : ${Core.fmtDate(resExp, " ")}`,
+            `Anschrift (Địa chỉ)      : ${address}`,
+            `Ausstellende Behörde     : ${authInfo.issuerShort}`,
+            `Augenfarbe / Größe       : ${eyeColor} / 170 cm`,
+            `--------------------------------------------------------------------`,
+            `MÃ ĐỌC MÁY MRZ (ICAO 3 DÒNG):`,
+            mrz1,
+            mrz2,
+            mrz3
+          ].join("\n");
+
+          const licNo = `${authInfo.prefix}${Core.randAlphaNum(5)}${String(common.licIssue.getFullYear()).slice(-2)}`;
+          const licExp = Core.addDays(Core.addYears(common.licIssue, convRule.years), -1);
+
+          const allDeCats = ["AM", "A1", "A2", "A", "B1", "B", "C1", "C", "D1", "D", "BE", "C1E", "CE", "D1E", "DE", "L", "T"];
+          const table = allDeCats.map(cat => {
+            if (!convRule.cats.includes(cat)) return `${cat.padEnd(6)} | -------- | -------- |`;
+            const isHeavy = ["C1", "C", "D1", "D", "C1E", "CE", "D1E", "DE"].includes(cat);
+            const cExp = Core.addDays(Core.addYears(common.licIssue, isHeavy ? 5 : 15), -1);
+            return `${cat.padEnd(6)} | ${Core.fmtDateShortYear(common.licIssue, ".")} | ${Core.fmtDateShortYear(cExp, ".")} | ${cat === "B" ? convRule.code12 : ""}`;
+          });
+
+          const licenseText = [
+            `====================================================================`,
+            `       FÜHRERSCHEIN - BUNDESREPUBLIK DEUTSCHLAND (EU STANDARD)`,
+            `====================================================================`,
+            `1. Name (Họ)             : ${common.name.surnameTitle}`,
+            `2. Vorname (Tên)         : ${common.name.givenTitle}`,
+            `3. Geburtsdatum und -ort : ${Core.fmtDateShortYear(common.dob, ".")}  ${Core.toTitleCase(common.pob)}`,
+            `4a. Ausstellungsdatum    : ${Core.fmtDateShortYear(common.licIssue, ".")}`,
+            `4b. Ablaufdatum          : ${Core.fmtDateShortYear(licExp, ".")}`,
+            `4c. Ausstellende Behörde : ${authInfo.office}`,
+            `5. Führerscheinnummer    : ${licNo}`,
+            `7. Unterschrift (Chữ ký) : ${common.name.givenTitle.split(" ").pop()}`,
+            `9. Fahrerlaubnisklassen  : ${convRule.line9}`,
+            `12. Beschränkungen/Code  : ${convRule.code12}`,
+            `Anschrift (Đồng bộ eAT)  : ${address}`,
+            `--------------------------------------------------------------------`,
+            `QUY ĐỔI TỪ HẠNG VIỆT NAM : ${convRule.label}`,
+            `--------------------------------------------------------------------`,
+            `BẢNG PHÂN HẠNG MẶT SAU (SPALTE 9 - 10 - 11 - 12):`,
+            `HẠNG   | 10. CẤP  | 11. HẠN  | 12. MÃ HẠN CHẾ`,
+            ...table
+          ].join("\n");
+
+          return {
+            summary: [
+              { label: "Quy Đổi Bằng VN ➔ Đức", value: `${vnClass} ➔ ${convRule.line9}` },
+              { label: "Số Bằng Lái (Mục 5)", value: licNo },
+              { label: "Cơ Quan Cấp (Mục 4c)", value: authInfo.office },
+              { label: "Địa Chỉ Đồng Bộ eAT", value: address }
+            ],
+            residenceText,
+            licenseText
+          };
+        }
+      },
+
+      // --------------------------------------------------------------------------
+      // 🇵🇱 BA LAN (TOÀN BỘ 16 TỈNH WOJEWÓDZTWA & MÃ TERYT CHUẨN MỤC 5)
+      // --------------------------------------------------------------------------
+      PL: {
+        label: "🇵🇱 BA LAN",
+        sectionTitle: "⚙️ Thiết Lập Riêng Cho Ba Lan (Ngẫu Nhiên Toàn Quốc 16 Tỉnh & Mã TERYT)",
+        locations: [
+          { key: "WARSZAWA",   teryt: "1465", city: "WARSZAWA",             zip: "00-001", streets: ["MARSZAŁKOWSKA", "PUŁAWSKA", "AL. JEROZOLIMSKIE", "TARGOWA"],          wojewoda: "WOJEWODA MAZOWIECKI",          auth: "PREZYDENT M.ST. WARSZAWY" },
+          { key: "KRAKÓW",     teryt: "1261", city: "KRAKÓW",               zip: "30-001", streets: ["FLORIAŃSKA", "KARMELICKA", "WIELICKA", "MOGILSKA"],                 wojewoda: "WOJEWODA MAŁOPOLSKI",          auth: "PREZYDENT MIASTA KRAKOWA" },
+          { key: "ŁÓDŹ",       teryt: "1061", city: "ŁÓDŹ",                 zip: "90-001", streets: ["PIOTRKOWSKA", "ZACHODNIA", "NARUTOWICZA", "RZGIOWSKA"],             wojewoda: "WOJEWODA ŁÓDZKI",              auth: "PREZYDENT MIASTA ŁODZI" },
+          { key: "WROCŁAW",    teryt: "0264", city: "WROCŁAW",              zip: "50-001", streets: ["ŚWIDNICKA", "LEGNICKA", "GRABISZYŃSKA", "PIŁSUDSKIEGO"],            wojewoda: "WOJEWODA DOLNOŚLĄSKI",         auth: "PREZYDENT MIASTA WROCŁAWIA" },
+          { key: "POZNAŃ",     teryt: "3064", city: "POZNAŃ",               zip: "60-001", streets: ["PÓŁWIEJSKA", "GŁOGOWSKA", "DĄBROWSKIEGO", "GRUNWALDZKA"],           wojewoda: "WOJEWODA WIELKOPOLSKI",        auth: "PREZYDENT MIASTA POZNANIA" },
+          { key: "GDAŃSK",     teryt: "2261", city: "GDAŃSK",               zip: "80-001", streets: ["DŁUGA", "GRUNWALDZKA", "KARTUSKA", "OLIWSSKA"],                     wojewoda: "WOJEWODA POMORSKI",            auth: "PREZYDENT MIASTA GDAŃSKA" },
+          { key: "GDYNIA",     teryt: "2262", city: "GDYNIA",               zip: "81-371", streets: ["WARSZAWSKA", "ŚWIĘTOJAŃSKA", "MORSKA", "WIELKOPOLSKA"],             wojewoda: "WOJEWODA POMORSKI",            auth: "PREZYDENT MIASTA GDYNI" },
+          { key: "SZCZECIN",   teryt: "3262", city: "SZCZECIN",             zip: "70-001", streets: ["AL. WYZWOLENIA", "WOJSKA POLSKIEGO", "KRZYWOUSTEGO"],               wojewoda: "WOJEWODA ZACHODNIOPOMORSKI",   auth: "PREZYDENT MIASTA SZCZECINA" },
+          { key: "BYDGOSZCZ",  teryt: "0461", city: "BYDGOSZCZ",            zip: "85-001", streets: ["GDAŃSKA", "FORDOŃSKA", "JAGIELLOŃSKA", "TORUŃSKA"],                 wojewoda: "WOJEWODA KUJAWSKO-POMORSKI",   auth: "PREZYDENT MIASTA BYDGOSZCZY" },
+          { key: "LUBLIN",     teryt: "0663", city: "LUBLIN",               zip: "20-001", streets: ["KRAKOWSKIE PRZEDMIEŚCIE", "ZANA", "NARUTOWICZA", "LUBARTOWSKA"],    wojewoda: "WOJEWODA LUBELSKI",            auth: "PREZYDENT MIASTA LUBLINA" },
+          { key: "BIAŁYSTOK",  teryt: "2061", city: "BIAŁYSTOK",            zip: "15-001", streets: ["LIPOWA", "SIENKIEWICZA", "WIEJSKA", "ANTONIUKOWSKA"],               wojewoda: "WOJEWODA PODLASKI",            auth: "PREZYDENT MIASTA BIAŁEGOSTOKU" },
+          { key: "KATOWICE",   teryt: "2469", city: "KATOWICE",             zip: "40-001", streets: ["CHORZOWSKA", "KORFANTEGO", "MIKOŁOWSKA", "3 MAJA"],                 wojewoda: "WOJEWODA ŚLĄSKI",              auth: "PREZYDENT MIASTA KATOWIC" },
+          { key: "RZESZÓW",    teryt: "1863", city: "RZESZÓW",              zip: "35-001", streets: ["3 MAJA", "PIŁSUDSKIEGO", "LWOWSKA", "REJTANA"],                     wojewoda: "WOJEWODA PODKARPACKI",         auth: "PREZYDENT MIASTA RZESZOWA" },
+          { key: "KIELCE",     teryt: "2661", city: "KIELCE",               zip: "25-001", streets: ["SIENKIEWICZA", "WARSZAWSKA", "KRAKOWSKA", "ŹRÓDŁOWA"],              wojewoda: "WOJEWODA ŚWIĘTOKRZYSKI",       auth: "PREZYDENT MIASTA KIELC" },
+          { key: "OLSZTYN",    teryt: "2862", city: "OLSZTYN",              zip: "10-001", streets: ["PIŁSUDSKIEGO", "WARMIŃSKA", "WARSZAWSKA", "BAŁTYCKA"],              wojewoda: "WOJEWODA WARMIŃSKO-MAZURSKI",  auth: "PREZYDENT MIASTA OLSZTYNA" },
+          { key: "OPOLE",      teryt: "1661", city: "OPOLE",                zip: "45-001", streets: ["KRAKOWSKA", "OZIMSKA", "NIEMODLIŃSKA", "PIASTOWSKA"],               wojewoda: "WOJEWODA OPOLSKI",             auth: "PREZYDENT MIASTA OPOLA" },
+          { key: "LUBUSKIE",   teryt: "0861", city: "GORZÓW WIELKOPOLSKI",  zip: "66-400", streets: ["SIKORSKIEGO", "WARSZAWSKA", "WALCZAKA", "MYŚLIBORSKA"],             wojewoda: "WOJEWODA LUBUSKI",             auth: "PREZYDENT MIASTA GORZOWA WIELKOPOLSKIEGO" }
+        ],
+        generatePESEL(dob, sex) {
+          let y = dob.getFullYear(), m = dob.getMonth() + 1, d = dob.getDate();
+          const yy = String(y).slice(-2);
+          if (y >= 2000 && y <= 2099) m += 20;
+          const sexDigit = sex === "M" ? (Core.randInt(0, 4) * 2 + 1) : (Core.randInt(0, 4) * 2);
+          const p10 = `${yy}${Core.pad(m)}${Core.pad(d)}${Core.randDigits(3)}${sexDigit}`;
+          const weights = [1, 3, 7, 9, 1, 3, 7, 9, 1, 3];
+          let sum = 0;
+          for (let i = 0; i < 10; i++) sum += Number(p10[i]) * weights[i];
+          return p10 + ((10 - (sum % 10)) % 10);
+        },
+        generate(common) {
+          const cityKey = document.getElementById("plCitySelect").value;
+          const loc = cityKey === "RANDOM"
+            ? Core.randItem(this.locations)
+            : (this.locations.find(l => l.key === cityKey) || this.locations[0]);
+
+          const street = Core.randItem(loc.streets);
+          const address = `${loc.zip} ${loc.city}, UL. ${street} ${Core.randInt(1, 140)} M. ${Core.randInt(1, 55)}`;
+          const pesel = this.generatePESEL(common.dob, common.sex);
+
+          const height = document.getElementById("plHeight").value || "169";
+          const eyeColor = document.getElementById("plEyeColor").value || "CZARNY";
+          const parentsNames = Core.cleanText(document.getElementById("plParents").value) || "VAN BAY, THI DUNG";
+          const permitType = document.getElementById("plPermitType").value;
+          const remarks = document.getElementById("plRemarks").value;
+          const backFieldsMode = document.getElementById("plBackFieldsMode").value;
+          const issueMode = document.getElementById("plIssueMode").value;
+
+          const cardNo = `RS${Core.randDigits(7)}`;
+          const canNo = Core.randDigits(6);
+
+          let resYears = 3;
+          if (permitType.includes("STAŁY")) resYears = 10;
+          else if (permitType.includes("REZYDENTA")) resYears = 5;
+          const resExp = Core.addDays(Core.addYears(common.resIssue, resYears), -1);
+
+          const docCheck = Core.icaoCheckDigit(cardNo);
+          const dobYYMMDD = Core.fmtYYMMDD(common.dob);
+          const dobCheck = Core.icaoCheckDigit(dobYYMMDD);
+          const expYYMMDD = Core.fmtYYMMDD(resExp);
+          const expCheck = Core.icaoCheckDigit(expYYMMDD);
+          const compositeStr = `${cardNo}${docCheck}${dobYYMMDD}${dobCheck}${expYYMMDD}${expCheck}`;
+          const compositeCheck = Core.icaoCheckDigit(compositeStr);
+
+          const mrz1 = `IRPOL${cardNo}${docCheck}<<<<<<<<<<<<<<<`;
+          const mrz2 = `${dobYYMMDD}${dobCheck}${common.sex}${expYYMMDD}${expCheck}VNM<<<<<<<<<<<${compositeCheck}`;
+          const mrz3 = Core.buildMrzName(common.name.surname, common.name.givenName, 30);
+
+          const backAddrDisplay = backFieldsMode === "FILLED" ? address : "(Trống - Không in trên mẫu e-Card mới)";
+          const backPeselDisplay = backFieldsMode === "FILLED" ? pesel : "(Trống - Không in trên mẫu e-Card mới)";
+
+          const residenceText = [
+            `====================================================================`,
+            `     POL  |  KARTA POBYTU  (MẶT TRƯỚC — CHUẨN e-CARD MỚI)`,
+            `====================================================================`,
+            `Numer karty (Góc trên & Ảnh) : ${cardNo}`,
+            `NAZWISKO / SURNAME           : ${common.name.surname}`,
+            `IMIĘ (IMIONA) / FORENAME(S)  : ${common.name.givenTitle}`,
+            `PŁEĆ / SEX                   : ${common.sex}`,
+            `OBYWATELSTWO / NATIONALITY   : VNM`,
+            `DATA URODZENIA / DOB         : ${Core.fmtDate(common.dob, " ")}`,
+            `RODZAJ ZEZWOLENIA / PERMIT   : ${permitType}`,
+            `DATA WAŻNOŚCI / EXPIRY       : ${Core.fmtDate(resExp, " ")}`,
+            `PODPIS POSIADACZA / SIGNATURE: ${common.name.full}`,
+            `CAN (Góc phải dưới)          : ${canNo}`,
+            `Chân thẻ                     : RESIDENCE PERMIT`,
+            ``,
+            `====================================================================`,
+            `     KARTA POBYTU — RZECZPOSPOLITA POLSKA (MẶT SAU)`,
+            `====================================================================`,
+            `UWAGI / REMARKS              : ${remarks}`,
+            `DATA WYDANIA I ORGAN WYDAJĄCY: ${Core.fmtDate(common.resIssue, " ")} ${loc.wojewoda}`,
+            `MIEJSCE I KRAJ URODZENIA     : ${common.pob}, WIETNAM`,
+            `ADRES ZAMELDOWANIA / ADDRESS : ${backAddrDisplay}`,
+            `NUMER EWIDENCYJNY PESEL      : ${backPeselDisplay}`,
+            `KOLOR OCZU / COLOUR OF EYES  : ${eyeColor}`,
+            `WZROST / HEIGHT              : ${height}`,
+            `IMIONA RODZICÓW / PARENTS'   : ${parentsNames}`,
+            `--------------------------------------------------------------------`,
+            `MÃ ĐỌC MÁY MRZ (ICAO 3 DÒNG):`,
+            mrz1,
+            mrz2,
+            mrz3
+          ].join("\n");
+
+          const selectedCats = Array.from(document.querySelectorAll('#plCatsBox input:checked')).map(c => c.value);
+          if (selectedCats.length === 0) selectedCats.push("B");
+
+          const heavyCats = ["C1", "C", "D1", "D", "C1E", "CE", "D1E", "DE"];
+          const hasHeavy = selectedCats.some(c => heavyCats.includes(c));
+          const frontYears = hasHeavy ? 5 : 15;
+          const licExpFront = Core.addYears(common.licIssue, frontYears);
+
+          // Mục 5 chuẩn quốc gia Ba Lan: XXXXX/YY/ZZZZ (Khớp mã TERYT của cơ quan 4c)
+          const seqNo = Core.pad(Core.randInt(100, 99999), 5);
+          const issueYY = String(common.licIssue.getFullYear()).slice(-2);
+          const licNo = `${seqNo}/${issueYY}/${loc.teryt}`;
+          const blankietNo = `P${Core.randDigits(7)}`;
+
+          const bBaseDate = (issueMode === "PROGRESSIVE" && hasHeavy)
+            ? Core.addYears(common.licIssue, -3)
+            : common.licIssue;
+          const aBaseDate = (issueMode === "PROGRESSIVE")
+            ? Core.addYears(bBaseDate, -1)
+            : common.licIssue;
+
+          const allCats = ["AM", "A1", "A2", "A", "B1", "B", "C1", "C", "D1", "D", "BE", "C1E", "CE", "D1E", "DE", "T"];
+          const table = allCats.map(cat => {
+            if (!selectedCats.includes(cat)) return `${cat.padEnd(6)} | ----------- | ----------- |`;
+            const isHeavy = heavyCats.includes(cat);
+            const validYrs = isHeavy ? 5 : 15;
+
+            let catIssue = common.licIssue;
+            if (issueMode === "PROGRESSIVE") {
+              if (["AM", "A1", "A2", "A"].includes(cat)) catIssue = aBaseDate;
+              else if (["B1", "B", "BE", "T"].includes(cat)) catIssue = bBaseDate;
+              else catIssue = common.licIssue;
+            }
+
+            const cExp = Core.addYears(catIssue, validYrs);
+            const note = isHeavy ? "Hạn 5 năm (Nhóm 2)" : "Hạn 15 năm (Nhóm 1)";
+            return `${cat.padEnd(6)} | ${Core.fmtDate(catIssue, ".")}  | ${Core.fmtDate(cExp, ".")}  | ${note}`;
+          });
+
+          const licenseText = [
+            `====================================================================`,
+            `           RZECZPOSPOLITA POLSKA - PRAWO JAZDY (EU STANDARD)`,
+            `====================================================================`,
+            `1. Nazwisko (Họ)             : ${common.name.surname}`,
+            `2. Imiona (Tên)              : ${common.name.givenName}`,
+            `3. Data i miejsce ur.        : ${Core.fmtDate(common.dob, ".")} — ${common.pob}, WIETNAM`,
+            `4a. Data wydania             : ${Core.fmtDate(common.licIssue, ".")}`,
+            `4b. Data ważności            : ${Core.fmtDate(licExpFront, ".")} (${hasHeavy ? "5 năm - theo hạng C/D" : "15 năm - nhóm B/A"})`,
+            `4c. Organ wydający           : ${loc.auth}`,
+            `4d. Numer PESEL              : ${pesel}`,
+            `5. Numer prawa jazdy         : ${licNo} (TERYT ${loc.teryt} - ${loc.city})`,
+            `8. Adres zamieszkania        : ${address}`,
+            `9. Kategorie                 : ${selectedCats.join(" / ")}`,
+            `12. Kod wymiany (VN)         : 70.EE${Core.randDigits(6)}.VN`,
+            `13. Numer blankietu          : ${blankietNo}`,
+            `--------------------------------------------------------------------`,
+            `BẢNG PHÂN HẠNG MẶT SAU (10. NGÀY CẤP  |  11. NGÀY HẾT HẠN):`,
+            `HẠNG   | 10. CẤP     | 11. HẾT HẠN | QUY TẮC THỜI HẠN EU`,
+            ...table
+          ].join("\n");
+
+          return {
+            summary: [
+              { label: "Số Thẻ RS & Mã CAN", value: `${cardNo} / CAN: ${canNo}` },
+              { label: "Số GPLX (Chuẩn TERYT)", value: `${licNo} (${loc.city})` },
+              { label: "Hạn Bằng Mặt Trước (4b)", value: `${Core.fmtDate(licExpFront, ".")} (${frontYears} năm)` },
+              { label: "PESEL & Địa Chỉ GPLX", value: `${pesel} | ${address}` }
+            ],
+            residenceText,
+            licenseText
+          };
+        }
+      },
+
+      // --------------------------------------------------------------------------
+      // 🇸🇰 SLOVAKIA (KHẮP 8 VÙNG KRAJ SLOVAKIA)
+      // --------------------------------------------------------------------------
+      SK: {
+        label: "🇸🇰 SLOVAKIA",
+        sectionTitle: "⚙️ Thiết Lập Riêng Cho Slovakia (Ngẫu Nhiên Toàn Quốc Slovakia)",
+        cities: [
+          { city: "BRATISLAVA",      zip: "811 01", streets: ["ŠANCOVÁ", "OBCHODNÁ", "RUŽINOVSKÁ"],             authority: "OR PZ v Bratislave" },
+          { city: "KOŠICE",          zip: "040 01", streets: ["HLAVNÁ", "ŠTÚROVA", "JUŽNÁ TRIEDA"],             authority: "OR PZ v Košiciach" },
+          { city: "PREŠOV",          zip: "080 01", streets: ["HLAVNÁ", "LEVOČSKÁ", "SEKČOVSKÁ"],              authority: "OR PZ v Prešove" },
+          { city: "ŽILINA",          zip: "010 01", streets: ["NÁRODNÁ", "HLINSKÁ", "KOMENSKÉHO"],             authority: "OR PZ v Žiline" },
+          { city: "BANSKÁ BYSTRICA", zip: "974 01", streets: ["NÁMESTIE SNP", "ZVOLENSKÁ CESTA", "RUDLOVSKÁ"], authority: "OR PZ v Banskej Bystrici" },
+          { city: "NITRA",           zip: "949 01", streets: ["ŠTÚROVA", "ŠTEFÁNIKOVA TRIEDA", "CHRENOVSKÁ"],  authority: "OR PZ v Nitre" },
+          { city: "TRNAVA",          zip: "917 01", streets: ["HOSPODÁRSKA", "ŠPAČINSKÁ CESTA", "HLAVNÁ"],     authority: "OR PZ v Trnave" },
+          { city: "TRENČÍN",         zip: "911 01", streets: ["LEGIONÁRSKA", "BRNIANSKA", "SOBLAHOVSKÁ"],      authority: "OR PZ v Trenčíne" },
+          { city: "MARTIN",          zip: "036 01", streets: ["M. R. ŠTEFÁNIKA", "JESENSKÉHO", "KOLLÁROVA"],   authority: "OR PZ v Martine" },
+          { city: "POPRAD",          zip: "058 01", streets: ["NÁMESTIE SV. EGÍDIA", "LEVOČSKÁ", "TATRA"],     authority: "OR PZ v Poprade" },
+          { city: "PRIEVIDZA",       zip: "971 01", streets: ["BOJNICKÁ CESTA", "NÁMESTIE SLOBODY"],           authority: "OR PZ v Prievidzi" },
+          { city: "ZVOLEN",          zip: "960 01", streets: ["NÁMESTIE SNP", "ŠTÚROVA", "LUČENECKÁ CESTA"],   authority: "OR PZ vo Zvolene" },
+          { city: "NOVÉ ZÁMKY",      zip: "940 01", streets: ["HLAVNÉ NÁMESTIE", "KOMÁRŇANSKÁ", "TGR"],        authority: "OR PZ v Nových Zámkoch" },
+          { city: "MICHALOVCE",      zip: "071 01", streets: ["NÁMESTIE OSLOBODITEĽOV", "ŠTEFÁNIKOVA"],        authority: "OR PZ v Michalovciach" },
+          { city: "KOMÁRNO",         zip: "945 01", streets: ["BRATISLAVSKÁ CESTA", "ZÁHRADNÍCKA"],            authority: "OR PZ v Komárne" },
+          { city: "DUNAJSKÁ STREDA", zip: "929 01", streets: ["HLAVNÁ", "ALŽBETÍNSKE NÁMESTIE"],               authority: "OR PZ v Dunajskej Strede" }
+        ],
+        generateRodneCislo(dob, sex) {
+          const yy = String(dob.getFullYear()).slice(-2);
+          let mm = dob.getMonth() + 1;
+          if (sex === "F") mm += 50;
+          const dd = Core.pad(dob.getDate());
+          const suffix = Core.randDigits(4);
+          return { formatted: `${yy}${Core.pad(mm)}${dd}/${suffix}`, clean: `${yy}${Core.pad(mm)}${dd}${suffix}` };
+        },
+        generate(common) {
+          const cityKey = document.getElementById("skCitySelect").value;
+          const loc = cityKey === "RANDOM"
+            ? Core.randItem(this.cities)
+            : (this.cities.find(c => c.city === cityKey) || this.cities[0]);
+
+          const street = Core.cleanText(Core.randItem(loc.streets));
+          const address = `${loc.zip} ${loc.city}, ${street} ${Core.randInt(1, 150)}/${Core.randInt(1, 30)}`;
+          const rc = this.generateRodneCislo(common.dob, common.sex);
+          const resType = document.getElementById("skResType").value;
+          const purpose = document.getElementById("skPurpose").value;
+
+          const cardNo = `PA${Core.randDigits(7)}`;
+          const canNo = Core.randDigits(6);
+          const resExp = Core.addYears(common.resIssue, resType === "TRVALÝ" ? 5 : 2);
+          const mrz1 = `IRSVK${cardNo}${Core.icaoCheckDigit(cardNo)}${rc.clean}`.padEnd(30, "<");
+          const mrz2 = `${Core.fmtYYMMDD(common.dob)}${Core.icaoCheckDigit(Core.fmtYYMMDD(common.dob))}${common.sex}${Core.fmtYYMMDD(resExp)}${Core.icaoCheckDigit(Core.fmtYYMMDD(resExp))}VNM<<<<<<<<<<<1`.slice(0, 30);
+          const mrz3 = Core.buildMrzName(common.name.surname, common.name.givenName, 30);
+
+          const residenceText = [
+            `====================================================================`,
+            `       SLOVENSKÁ REPUBLIKA - POVOLENIE NA POBYT (EU STANDARD)`,
+            `====================================================================`,
+            `Číslo dokladu (Card No.) : ${cardNo}  |  CAN: ${canNo}`,
+            `Priezvisko / Meno        : ${common.name.surname} / ${common.name.givenName}`,
+            `Pohlavie / Št. prísl.    : ${common.sex} / VNM`,
+            `Dátum a miesto narodenia : ${Core.fmtDate(common.dob, " ")} — ${common.pob} / VNM`,
+            `Druh pobytu              : ${resType}`,
+            `Poznámky (Purpose)       : ${purpose}`,
+            `Dátum a miesto vydania   : ${Core.fmtDate(common.resIssue, " ")} ${loc.city} (Đồng bộ nơi cấp)`,
+            `Platí do (Expiry Date)   : ${Core.fmtDate(resExp, " ")}`,
+            `Adresa držiteľa          : ${address}`,
+            `Rodné číslo (ID No.)     : ${rc.formatted}`,
+            `--------------------------------------------------------------------`,
+            `MÃ ĐỌC MÁY MRZ (ICAO 3 DÒNG):`,
+            mrz1,
+            mrz2,
+            mrz3
+          ].join("\n");
+
+          const selectedCats = Array.from(document.querySelectorAll('#skCatsBox input:checked')).map(c => c.value);
+          if (selectedCats.length === 0) selectedCats.push("B");
+
+          const heavyCats = ["C1", "C", "D1", "D", "C1E", "CE", "D1E", "DE"];
+          const hasHeavy = selectedCats.some(c => heavyCats.includes(c));
+          const frontYears = hasHeavy ? 5 : 15;
+          const dlNo = `R ${Core.randDigits(7)}`;
+          const dlExp = Core.addYears(common.licIssue, frontYears);
+          const vnCode = `88.${Core.randDigits(12)}.VN`;
+
+          const allCats = ["AM", "A1", "A2", "A", "B1", "B", "C1", "C", "D1", "D", "BE", "C1E", "CE", "D1E", "DE", "T"];
+          const table = allCats.map(cat => {
+            if (!selectedCats.includes(cat)) return `${cat.padEnd(6)} | ----------- | ----------- |`;
+            const isHeavy = heavyCats.includes(cat);
+            const cExp = Core.addYears(common.licIssue, isHeavy ? 5 : 15);
+            return `${cat.padEnd(6)} | ${Core.fmtDate(common.licIssue, ".")}  | ${Core.fmtDate(cExp, ".")}  | ${isHeavy ? "5 năm" : "15 năm"}`;
+          });
+
+          const licenseText = [
+            `====================================================================`,
+            `       SLOVENSKÁ REPUBLIKA - VODIČSKÝ PREUKAZ (EU STANDARD)`,
+            `====================================================================`,
+            `1. Priezvisko (Họ)       : ${common.name.surname}`,
+            `2. Meno (Tên)            : ${common.name.givenName}`,
+            `3. Dátum a miesto nar.   : ${Core.fmtDate(common.dob, ".")} — ${common.pob} / VNM`,
+            `4a. Dátum udelenia       : ${Core.fmtDate(common.licIssue, ".")}`,
+            `4b. Dátum uplynutia      : ${Core.fmtDate(dlExp, ".")} (${frontYears} năm)`,
+            `4c. Orgán vydania        : ${loc.authority} (Khớp ${loc.city})`,
+            `4d. Rodné číslo          : ${rc.formatted}`,
+            `5. Číslo preukazu        : ${dlNo}`,
+            `8. Adresa                : ${address}`,
+            `9. Kategórie             : ${selectedCats.join(" ")}`,
+            `12. Kód výmeny (VN)      : ${vnCode}`,
+            `MRZ Front                : DLSV${dlNo.replace(" ", "")}<${Core.fmtYYMMDD(common.dob)}390${Core.fmtYYMMDD(dlExp)}54`,
+            `--------------------------------------------------------------------`,
+            `BẢNG PHÂN HẠNG MẶT SAU (10. NGÀY CẤP  |  11. NGÀY HẾT HẠN):`,
+            `HẠNG   | 10. CẤP     | 11. HẾT HẠN | THỜI HẠN`,
+            ...table
+          ].join("\n");
+
+          return {
+            summary: [
+              { label: "Nơi Cấp & Cư Trú Đồng Bộ", value: `${loc.city} (${loc.authority})` },
+              { label: "Rodné Číslo / GPLX", value: `${rc.formatted} / ${dlNo}` },
+              { label: "Hạng Bằng & Hạn", value: `${selectedCats.join(", ")} (${frontYears} năm)` },
+              { label: "Địa Chỉ Đồng Bộ", value: address }
+            ],
+            residenceText,
+            licenseText
+          };
+        }
+      },
+
+      // --------------------------------------------------------------------------
+      // 🇪🇸 TÂY BAN NHA (TOÀN QUỐC TÂY BAN NHA - ĐẤT LIỀN & HẢI ĐẢO)
+      // --------------------------------------------------------------------------
+      ES: {
+        label: "🇪🇸 TÂY BAN NHA",
+        sectionTitle: "⚙️ Thiết Lập Riêng Cho Tây Ban Nha (Ngẫu Nhiên Toàn Quốc Tây Ban Nha)",
+        locations: {
+          MADRID:          [{ street: "C DE ALCALA 214 4 B", city: "MADRID", prov: "MADRID" }, { street: "C GRAN VIA 48 6 IZQ", city: "MADRID", prov: "MADRID" }, { street: "AV DE AMERICA 32 2 D", city: "MADRID", prov: "MADRID" }],
+          BARCELONA:       [{ street: "C SANT SALVADOR 17 ENT 01", city: "CERDANYOLA DEL VALLES", prov: "BARCELONA" }, { street: "C GRAN DE GRACIA 112 3 2", city: "BARCELONA", prov: "BARCELONA" }, { street: "AV DIAGONAL 415 PRAL 1", city: "BARCELONA", prov: "BARCELONA" }],
+          VALENCIA:        [{ street: "C DE COLON 32 5 PTA 9", city: "VALENCIA", prov: "VALENCIA" }, { street: "AV DEL CID 64 3 11", city: "VALENCIA", prov: "VALENCIA" }],
+          SEVILLA:         [{ street: "AV DE LA CONSTITUCION 18 2 A", city: "SEVILLA", prov: "SEVILLA" }, { street: "C REYES CATOLICOS 11 4 B", city: "SEVILLA", prov: "SEVILLA" }],
+          ZARAGOZA:        [{ street: "PS DE LA INDEPENDENCIA 24 5", city: "ZARAGOZA", prov: "ZARAGOZA" }],
+          MÁLAGA:          [{ street: "C MARQUES DE LARIOS 9 3 DCHA", city: "MALAGA", prov: "MALAGA" }, { street: "AV DE ANDALUCIA 27 2 C", city: "MALAGA", prov: "MALAGA" }],
+          MURCIA:          [{ street: "GRAN VIA ESCULTOR SALZILLO 15", city: "MURCIA", prov: "MURCIA" }],
+          "ILLES BALEARS": [{ street: "AV JAUME III 19 3 A", city: "PALMA", prov: "ILLES BALEARS" }],
+          "LAS PALMAS":    [{ street: "C MAYOR DE TRIANA 42 2", city: "LAS PALMAS DE GRAN CANARIA", prov: "LAS PALMAS" }],
+          BIZKAIA:         [{ street: "GRAN VIA DON DIEGO LOPEZ DE HARO 38", city: "BILBAO", prov: "BIZKAIA" }],
+          ALICANTE:        [{ street: "AV MAISONNAVE 33 4 IZQ", city: "ALICANTE", prov: "ALICANTE" }],
+          CÓRDOBA:         [{ street: "AV GRAN CAPITAN 21 3 B", city: "CORDOBA", prov: "CORDOBA" }],
+          VALLADOLID:      [{ street: "C SANTIAGO 14 2 D", city: "VALLADOLID", prov: "VALLADOLID" }],
+          "A CORUÑA":      [{ street: "C REAL 54 3 IZQ", city: "A CORUNA", prov: "A CORUNA" }],
+          GRANADA:         [{ street: "C REYES CATOLICOS 35 4 A", city: "GRANADA", prov: "GRANADA" }],
+          TARRAGONA:       [{ street: "RAMBLA NOVA 78 2 1", city: "TARRAGONA", prov: "TARRAGONA" }]
+        },
+        generateNIE() {
+          const letters = "TRWAGMYFPDXBNJZSQVHLCKE";
+          const prefixIdx = Core.randInt(0, 2);
+          const prefix = ["X", "Y", "Z"][prefixIdx];
+          const digits = Core.randDigits(7);
+          const num = Number(`${prefixIdx}${digits}`);
+          const checkChar = letters[num % 23];
+          return `${prefix}${digits}${checkChar}`;
+        },
+        generate(common) {
+          const provKey = document.getElementById("esProvince").value;
+          const locPool = provKey === "RANDOM"
+            ? Core.randItem(Object.values(this.locations))
+            : (this.locations[provKey] || this.locations.MADRID);
+          const loc = Core.randItem(locPool);
+
+          const manualIssuePlace = Core.cleanText(document.getElementById("esIssuePlace").value);
+          const issuePlace = manualIssuePlace || loc.prov;
+
+          const nie = this.generateNIE();
+          const soporteNo = `E${Core.randDigits(8)}`;
+          const canNo = Core.randDigits(6);
+          const permitLine1 = document.getElementById("esPermitLine1").value;
+          const permitLine2 = document.getElementById("esPermitLine2").value;
+          const remarks = document.getElementById("esRemarks").value;
+
+          let resYears = 4;
+          if (permitLine2 === "TEMPORAL INICIAL" || permitLine2 === "AUTORIZA ESTUDIOS") resYears = 1;
+          else if (permitLine2 === "PERMANENTE / UE") resYears = 5;
+
+          const resExp = Core.addYears(common.resIssue, resYears);
+          const fullAddress = `${loc.street}, ${loc.city}, ${loc.prov} - ESP`;
+
+          const mrz1 = `IRESP${soporteNo}${Core.icaoCheckDigit(soporteNo)}${nie}<<<<<<<`.slice(0, 30);
+          const mrz2 = `${Core.fmtYYMMDD(common.dob)}${Core.icaoCheckDigit(Core.fmtYYMMDD(common.dob))}${common.sex}${Core.fmtYYMMDD(resExp)}${Core.icaoCheckDigit(Core.fmtYYMMDD(resExp))}VNM<<<<<<<<<<<0`.slice(0, 30);
+          const mrz3 = Core.buildMrzName(common.name.surname, common.name.givenName, 30);
+
+          const residenceText = [
+            `====================================================================`,
+            `   REINO DE ESPAÑA - PERMISO DE RESIDENCIA (TIE - MẶT TRƯỚC)`,
+            `====================================================================`,
+            `ESP  |  PERMISO DE RESIDENCIA                      ${soporteNo}`,
+            `Nº Soporte (Góc trái)    : ${soporteNo}`,
+            `APELLIDOS Nombres        : ${common.name.surname} ${common.name.givenTitle}`,
+            `SEXO / SEX               : ${common.sex}`,
+            `NACIONALIDAD             : VNM`,
+            `FECHA NAC. / BIRTH DATE  : ${Core.fmtDate(common.dob, " ")}`,
+            `TIPO DE PERMISO          : ${permitLine1}`,
+            `                           ${permitLine2}`,
+            `VALIDEZ TARJETA          : ${Core.fmtDate(resExp, " ")}`,
+            `OBSERVACIONES / REMARKS  : ${remarks}`,
+            `NIE / PERSONAL NUMBER    : NIE:${nie}`,
+            `CAN (Góc phải dưới)      : ${canNo}`,
+            `Loại thẻ (Chân thẻ)      : RESIDENCE PERMIT / TITRE DE SEJOUR`,
+            ``,
+            `====================================================================`,
+            `   REINO DE ESPAÑA - TARJETA DE EXTRANJERO (TIE - MẶT SAU)`,
+            `====================================================================`,
+            `OBSERVACIONES / REMARKS  : (Trống)`,
+            `FECHA DE EMISIÓN - LUGAR : ${Core.fmtDate(common.resIssue, " ")}   ${issuePlace}`,
+            `LUGAR DE NACIMIENTO      : ${common.pob}-VNM`,
+            `DOMICILIO / ADDRESS      : ${loc.street}`,
+            `                           ${loc.city}`,
+            `                           ${loc.prov}  -  ESP`,
+            `--------------------------------------------------------------------`,
+            `MÃ ĐỌC MÁY MRZ (ICAO 3 DÒNG):`,
+            mrz1,
+            mrz2,
+            mrz3
+          ].join("\n");
+
+          const selectedCats = Array.from(document.querySelectorAll('#esCatsBox input:checked')).map(c => c.value);
+          if (selectedCats.length === 0) selectedCats.push("B");
+          const heavyCats = ["C1", "C", "D1", "D", "C1E", "CE", "D1E", "DE"];
+          const licYears = selectedCats.some(c => heavyCats.includes(c)) ? 5 : 10;
+          const licExp = Core.addYears(common.licIssue, licYears);
+          const vnCanjeCode = `70.${Core.randDigits(12)}.VN`;
+
+          const allCats = ["AM", "A1", "A2", "A", "B1", "B", "C1", "C", "D1", "D", "BE", "C1E", "CE", "D1E", "DE"];
+          const table = allCats.map(cat => {
+            if (!selectedCats.includes(cat)) return `${cat.padEnd(6)} | ---------  | ---------  |`;
+            const cExp = Core.addYears(common.licIssue, heavyCats.includes(cat) ? 5 : 10);
+            return `${cat.padEnd(6)} | ${Core.fmtDate(common.licIssue, ".")} | ${Core.fmtDate(cExp, ".")} |`;
+          });
+
+          const licenseText = [
+            `====================================================================`,
+            `        REINO DE ESPAÑA - PERMISO DE CONDUCCIÓN (DGT - EU)`,
+            `====================================================================`,
+            `1. Apellidos (Họ)        : ${common.name.surname}`,
+            `2. Nombre (Tên)          : ${common.name.givenTitle}`,
+            `3. Fecha y lugar de nac. : ${Core.fmtDate(common.dob, ".")} — ${common.pob}-VNM`,
+            `4a. Fecha de expedición  : ${Core.fmtDate(common.licIssue, ".")}`,
+            `4b. Fecha de caducidad   : ${Core.fmtDate(licExp, ".")}`,
+            `4c. Expedido por         : DGT - JEFATURA PROVINCIAL DE ${loc.prov}`,
+            `5. Número de permiso     : ${nie} (Đồng bộ N.I.E.)`,
+            `8. Domicilio             : ${fullAddress}`,
+            `9. Categorías            : ${selectedCats.join(" / ")}`,
+            `12. Código canje (VN)    : ${vnCanjeCode}`,
+            `--------------------------------------------------------------------`,
+            `BẢNG PHÂN HẠNG MẶT SAU:`,
+            `HẠNG   | NGÀY CẤP   | HẾT HẠN    | GHI CHÚ`,
+            ...table
+          ].join("\n");
+
+          return {
+            summary: [
+              { label: "Số N.I.E. Đồng Bộ", value: nie },
+              { label: "Nº Soporte / CAN", value: `${soporteNo} / ${canNo}` },
+              { label: "Hạng Bằng DGT", value: selectedCats.join(", ") },
+              { label: "Địa Chỉ Đồng Bộ", value: fullAddress }
+            ],
+            residenceText,
+            licenseText
+          };
+        }
+      },
+
+      // --------------------------------------------------------------------------
+      // 🇵🇭 PHILIPPINES (LUZON - VISAYAS - MINDANAO TOÀN QUỐC)
+      // --------------------------------------------------------------------------
+      PH: {
+        label: "🇵🇭 PHILIPPINES",
+        sectionTitle: "⚙️ Thiết Lập Riêng Cho Philippines (Ngẫu Nhiên Toàn Quốc Luzon - Visayas - Mindanao)",
+        regions: {
+          NCR:  { agency: "N01", addresses: ["UNIT 907 TOWER 2 RESIDENCES, 2441 TAFT AVENUE, MALATE MANILA METRO MANILA", "SHELL RESIDENCES TOWER B, EDSA EXT., PASAY CITY METRO MANILA", "BONIFACIO GLOBAL CITY, TAGUIG CITY METRO MANILA", "SALCEDO VILLAGE, MAKATI CITY METRO MANILA", "EASTWOOD CITY, LIBIS QUEZON CITY METRO MANILA"] },
+          R03:  { agency: "C01", addresses: ["CLARK FREEPORT ZONE, ANGELES CITY PAMPANGA", "SUBIC BAY FREEPORT ZONE, OLONGAPO CITY ZAMBALES", "MCARTHUR HIGHWAY, MALOLOS CITY BULACAN"] },
+          R04A: { agency: "D01", addresses: ["NUVALI BOULEVARD, SANTA ROSA CITY LAGUNA", "AGUINALDO HIGHWAY, IMUS CITY CAVITE", "J.P. LAUREL HIGHWAY, LIPA CITY BATANGAS"] },
+          CAR:  { agency: "A01", addresses: ["SESSION ROAD, BAGUIO CITY BENGUET", "LEONARD WOOD ROAD, BAGUIO CITY BENGUET"] },
+          R01:  { agency: "A02", addresses: ["ARELLANO STREET, DAGUPAN CITY PANGASINAN", "J.P. RIZAL STREET, LAOAG CITY ILOCOS NORTE"] },
+          R05:  { agency: "E01", addresses: ["RIZAL STREET, LEGAZPI CITY ALBAY", "MAGSAYSAY AVENUE, NAGA CITY CAMARINES SUR"] },
+          R06:  { agency: "F01", addresses: ["ILOILO BUSINESS PARK, MANDURRIAO ILOILO CITY ILOILO", "LACSON STREET, BACOLOD CITY NEGROS OCCIDENTAL"] },
+          R07:  { agency: "G01", addresses: ["IT PARK, LAHUG CEBU CITY CEBU", "MACTAN NEWTOWN, LAPU-LAPU CITY CEBU", "C.P. GARCIA AVENUE, TAGBILARAN CITY BOHOL"] },
+          R08:  { agency: "H01", addresses: ["REAL STREET, TACLOBAN CITY LEYTE", "AVELINO STREET, CALBAYOG CITY SAMAR"] },
+          R10:  { agency: "K01", addresses: ["C.M. RECTO AVENUE, CAGAYAN DE ORO CITY MISAMIS ORIENTAL", "QUEZON AVENUE, ILIGAN CITY LANAO DEL NORTE"] },
+          R11:  { agency: "L01", addresses: ["J.P. LAUREL AVENUE, BAJADA DAVAO CITY DAVAO DEL SUR", "MATINA TOWN SQUARE, DAVAO CITY DAVAO DEL SUR"] },
+          R12:  { agency: "M01", addresses: ["SANTIAGO BOULEVARD, GENERAL SANTOS CITY SOUTH COTABATO", "ALUNAN AVENUE, KORONADAL CITY SOUTH COTABATO"] }
+        },
+        petitioners: ["CRONYX INC.", "MEGAWORLD CORPORATION", "GLOBE TELECOM INC.", "SM INVESTMENTS CORP.", "AYALA LAND INC.", "SAN MIGUEL CORPORATION", "ABOITIZ EQUITY VENTURES"],
+        fmtAcrDate(d) {
+          const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+          return `${Core.pad(d.getDate())}.${months[d.getMonth()]}.${d.getFullYear()}`;
+        },
+        resolveAssistantSecretary(licIssue, selectedOpt) {
+          if (selectedOpt !== "AUTO") return selectedOpt;
+          if (licIssue >= new Date(2025, 9, 10)) return "MARKUS V. LACANILAO";
+          if (licIssue >= new Date(2023, 6, 19)) return "ATTY. VIGOR D. MENDOZA II";
+          if (licIssue >= new Date(2022, 10, 15)) return "JOSE ARTURO M. TUGADE";
+          return "EDGAR C. GALVANTE";
+        },
+        generate(common) {
+          const regKey = document.getElementById("phRegion").value;
+          const regInfo = regKey === "RANDOM"
+            ? Core.randItem(Object.values(this.regions))
+            : (this.regions[regKey] || this.regions.NCR);
+
+          const address = Core.randItem(regInfo.addresses);
+          const agency = regInfo.agency;
+          const petitioner = Core.randItem(this.petitioners);
+          const yr = String(common.resIssue.getFullYear()).slice(-2);
+
+          const ssrn = `${yr}-${Core.pad(Core.randInt(1, 99))}NL${Core.randDigits(10)}`;
+          const acrNo = `G${Core.randDigits(9)}`;
+          const serialNo = Core.randDigits(9);
+          const certRes = `CRPE${Core.randDigits(10)}`;
+          const controlNo = `WV-${Core.randDigits(10)}`;
+
+          const visaType = document.getElementById("phVisa").value;
+          const acrExp = Core.addYears(common.resIssue, visaType === "SEC 9A" ? 1 : 2);
+          const height = document.getElementById("phHeight").value || "1.65";
+          const weight = document.getElementById("phWeight").value || "58";
+          const eye = document.getElementById("phEye").value;
+          const assistantSec = this.resolveAssistantSecretary(common.licIssue, document.getElementById("phAsec").value);
+
+          const residenceText = [
+            `====================================================================`,
+            `   REPUBLIC OF THE PHILIPPINES - BUREAU OF IMMIGRATION (ACR I-CARD)`,
+            `====================================================================`,
+            `SSRN No.                 : ${ssrn}`,
+            `ACR No.                  : ${acrNo}   |   Card Serial No.: ${serialNo}`,
+            `Cert. of Residence       : ${certRes}   |   Control No.: ${controlNo}`,
+            `Surname / Given Name     : ${common.name.surname} / ${common.name.givenName}`,
+            `Citizenship / Sex        : VIETNAM / ${common.sex === "M" ? "MALE" : "FEMALE"}`,
+            `Date of Birth            : ${this.fmtAcrDate(common.dob)} (${common.pob})`,
+            `Visa Type & Validity     : ${visaType} (${this.fmtAcrDate(common.resIssue)} - ${this.fmtAcrDate(acrExp)})`,
+            `Petitioner (Bảo lãnh)    : ${petitioner}`,
+            `Address (Đồng bộ LTO)    : ${address}`,
+            `Card Issue / Expiry Date : ${this.fmtAcrDate(common.resIssue)}  ➔  ${this.fmtAcrDate(acrExp)}`
+          ].join("\n");
+
+          const vnChecked = Array.from(document.querySelectorAll('#phCatsBox input:checked')).map(c => c.value);
+          if (vnChecked.length === 0) vnChecked.push("B");
+          const ltoSet = new Set();
+          vnChecked.forEach(c => {
+            if (c === "A1" || c === "A" || c === "A2") { ltoSet.add("A"); ltoSet.add("A1"); }
+            if (c === "B1") { ltoSet.add("B"); }
+            if (c === "B" || c === "B2") { ltoSet.add("B"); ltoSet.add("B1"); ltoSet.add("B2"); }
+            if (c === "C1" || c === "C") { ltoSet.add("B2"); ltoSet.add("C"); }
+            if (c === "D1" || c === "D2" || c === "D" || c === "E") { ltoSet.add("D"); }
+            if (c === "BE") { ltoSet.add("BE"); }
+            if (c === "C1E" || c === "CE" || c === "FC") { ltoSet.add("BE"); ltoSet.add("CE"); }
+          });
+          const dlCodes = Array.from(ltoSet).sort().join(",");
+
+          const licNo = `${agency}-${String(common.licIssue.getFullYear()).slice(-2)}-${Core.randDigits(6)}`;
+          const ltoExp = new Date(common.licIssue.getFullYear() + 10, common.dob.getMonth(), common.dob.getDate());
+          const blood = Core.randItem(["A+", "B+", "O+", "AB+"]);
+
+          const licenseText = [
+            `====================================================================`,
+            `   REPUBLIC OF THE PHILIPPINES - LAND TRANSPORTATION OFFICE (LTO)`,
+            `====================================================================`,
+            `Last Name, First Name    : ${common.name.surname}, ${common.name.givenName}`,
+            `Nationality / Sex        : VIETNAMESE / ${common.sex}`,
+            `Date of Birth            : ${Core.fmtDate(common.dob, "/", true)}`,
+            `Height / Weight / Eyes   : ${height}m | ${weight}kg | ${eye} | Blood: ${blood}`,
+            `Address (Đồng bộ ACR)    : ${address}`,
+            `License No. / Agency     : ${licNo} (${agency})`,
+            `Issue Date / Expiration  : ${Core.fmtDate(common.licIssue, "/", true)}  ➔  ${Core.fmtDate(ltoExp, "/", true)}`,
+            `VN Original Classes      : ${vnChecked.join(", ")}`,
+            `LTO Converted DL Codes   : ${dlCodes}`,
+            `Conditions / Serial No.  : NONE | ${serialNo}`,
+            `Assistant Secretary      : ${assistantSec} (LTO CHIEF)`
+          ].join("\n");
+
+          return {
+            summary: [
+              { label: "Assistant Secretary", value: assistantSec },
+              { label: "ACR No. / LTO No.", value: `${acrNo} / ${licNo}` },
+              { label: "DL Codes Quy Đổi", value: dlCodes },
+              { label: "Địa Chỉ Đồng Bộ", value: address }
+            ],
+            residenceText,
+            licenseText
+          };
+        }
+      },
+
+      // --------------------------------------------------------------------------
+      // 🇦🇴 ANGOLA (TOÀN BỘ 18 TỈNH ANGOLA)
+      // --------------------------------------------------------------------------
+      AO: {
+        label: "🇦🇴 ANGOLA",
+        sectionTitle: "⚙️ Thiết Lập Riêng Cho Angola (Ngẫu Nhiên Toàn Quốc 18 Tỉnh Angola)",
+        provinces: {
+          "LUANDA":         { code: "SME/LUANDA",         prefix: "LD", title: "O DIRECTOR PROVINCIAL DO SME DE LUANDA",         name: "AMADEU DA SILVA NAVARRO", bairros: ["TALATONA", "MAIANGA", "ALVALADE", "PALANCA", "VIANA"] },
+          "BENGUELA":       { code: "SME/BENGUELA",       prefix: "BG", title: "O DIRECTOR PROVINCIAL DO SME DE BENGUELA",       name: "MATEUS DE CARVALHO",      bairros: ["BENFICA", "RESTINGA", "CAMUNDA", "LOBITO VELHO"] },
+          "HUAMBO":         { code: "SME/HUAMBO",         prefix: "HB", title: "O DIRECTOR PROVINCIAL DO SME DE HUAMBO",         name: "JOSÉ COIMBRA BASTOS",     bairros: ["CIDADE ALTA", "SÃO PEDRO", "FÁTIMA", "ACADÉMICO"] },
+          "HUÍLA":          { code: "SME/HUÍLA",          prefix: "HL", title: "O DIRECTOR PROVINCIAL DO SME DA HUÍLA",          name: "DOMINGOS TCHIVELA",       bairros: ["COMERCIAL", "MAPUNDA", "LAURINDA", "TCHIOCO"] },
+          "CABINDA":        { code: "SME/CABINDA",        prefix: "CB", title: "O DIRECTOR PROVINCIAL DO SME DE CABINDA",        name: "ANTONIO MANUEL BENTO",    bairros: ["CHINGA", "AMÍLCAR CABRAL", "LOMBO-LOMBO"] },
+          "CUANZA SUL":     { code: "SME/CUANZA SUL",     prefix: "CS", title: "O DIRECTOR PROVINCIAL DO SME DO CUANZA SUL",     name: "FERNANDO KAKINDA",        bairros: ["CHINGO", "PEDRA 1", "ASSANGO"] },
+          "CUANZA NORTE":   { code: "SME/CUANZA NORTE",   prefix: "CN", title: "O DIRECTOR PROVINCIAL DO SME DO CUANZA NORTE",   name: "PAULO DOMINGOS",          bairros: ["KIPATA", "VIANA", "POSSE"] },
+          "UÍGE":           { code: "SME/UÍGE",           prefix: "UG", title: "O DIRECTOR PROVINCIAL DO SME DO UÍGE",           name: "MANUEL PEDRO",            bairros: ["POPULAR", "CANDOMBE VELHO", "PAPELÃO"] },
+          "MALANJE":        { code: "SME/MALANJE",        prefix: "ML", title: "O DIRECTOR PROVINCIAL DO SME DE MALANJE",        name: "JOÃO BAPTISTA",           bairros: ["MAXINDE", "CANÂMBUA", "VILA MATILDE"] },
+          "LUNDA NORTE":    { code: "SME/LUNDA NORTE",    prefix: "LN", title: "O DIRECTOR PROVINCIAL DO SME DA LUNDA NORTE",    name: "CARLOS CHISSUPA",         bairros: ["DUNDO", "MUSSUNGUE", "CAMAQUENZO"] },
+          "LUNDA SUL":      { code: "SME/LUNDA SUL",      prefix: "LS", title: "O DIRECTOR PROVINCIAL DO SME DA LUNDA SUL",      name: "ANTÓNIO MUAHINDA",        bairros: ["TXIZAINGA", "CANDEMBE", "LUAVUR"] },
+          "MOXICO":         { code: "SME/MOXICO",         prefix: "MX", title: "O DIRECTOR PROVINCIAL DO SME DO MOXICO",         name: "ALBERTO SACHIPENGO",      bairros: ["SINAI NOVO", "MANDEMBUÉ", "KAPANGO"] },
+          "BIÉ":            { code: "SME/BIÉ",            prefix: "BE", title: "O DIRECTOR PROVINCIAL DO SME DO BIÉ",            name: "FRANCISCO CHIVINDA",      bairros: ["CASTELO", "PILOTOS", "SANTO ANTÓNIO"] },
+          "NAMIBE":         { code: "SME/NAMIBE",         prefix: "NB", title: "O DIRECTOR PROVINCIAL DO SME DO NAMIBE",         name: "SEBASTIÃO KANDONGO",      bairros: ["TORRE DO TOMBO", "FORTE SANTA RITA", "WELWITSCHIA"] },
+          "CUNENE":         { code: "SME/CUNENE",         prefix: "CU", title: "O DIRECTOR PROVINCIAL DO SME DO CUNENE",         name: "PEDRO KAMATI",            bairros: ["NAIPALALA", "OKALONGO", "BANGULA"] },
+          "ZAIRE":          { code: "SME/ZAIRE",          prefix: "ZR", title: "O DIRECTOR PROVINCIAL DO SME DO ZAIRE",          name: "SIMÃO LUKOKI",            bairros: ["11 DE NOVEMBRO", "SAGRADA ESPERANÇA", "MARTINS KIDITO"] },
+          "BENGO":          { code: "SME/BENGO",          prefix: "BN", title: "O DIRECTOR PROVINCIAL DO SME DO BENGO",          name: "GASPAR ANTÓNIO",          bairros: ["CAXITO", "MABUBAS", "ÚCUA"] },
+          "CUANDO CUBANGO": { code: "SME/CUANDO CUBANGO", prefix: "CC", title: "O DIRECTOR PROVINCIAL DO SME DO CUANDO CUBANGO", name: "JORGE CHITUNDA",          bairros: ["TCHIPEIO", "PAZ", "NOVO"] }
+        },
+        generate(common) {
+          const provKey = document.getElementById("aoProvince").value;
+          const allProvKeys = Object.keys(this.provinces);
+          const prov = provKey === "RANDOM" ? Core.randItem(allProvKeys) : (this.provinces[provKey] ? provKey : "LUANDA");
+          const dir = this.provinces[prov];
+
+          const bairro = Core.randItem(dir.bairros);
+          const avenue = Core.randItem(["AVª HOJI YA HENDA", "AVª 4 DE FEVEREIRO", "RUA DA MISSÃO", "AVª DEOLINDA RODRIGUES", "RUA AMÍLCAR CABRAL"]);
+          const houseNo = `Nº ${Core.pad(Core.randInt(1, 150))}`;
+          const address = `${houseNo} BAIRRO ${bairro}, ${avenue}, PROVÍNCIA DE ${prov}`;
+
+          const profession = document.getElementById("aoProfession").value;
+          const passportNo = Core.cleanText(document.getElementById("aoPassport").value) || "C12345678";
+          const passIssue = Core.parseDate(document.getElementById("aoPassIssue").value, "Ngày cấp hộ chiếu");
+          const passExp = Core.parseDate(document.getElementById("aoPassExp").value, "Ngày hết hạn hộ chiếu");
+
+          if (passExp <= passIssue) {
+            throw new Error("Angola: Ngày hết hạn hộ chiếu phải lớn hơn ngày cấp hộ chiếu!");
+          }
+
+          const cardId = `${Core.randInt(1000000, 9999999)}T0${Core.randInt(1, 9)}`;
+          const serialNo = `A ${Core.randInt(10000, 99999)}`;
+          const resExp = Core.addYears(common.resIssue, 2);
+          const mrz1 = `CRAG${cardId}5E${Core.randDigits(8)}<<<<4`;
+          const mrz2 = `${Core.fmtYYMMDD(common.dob)}6${common.sex}${Core.fmtYYMMDD(resExp)}3VNM2408227<<<<2`;
+          const mrz3 = Core.buildMrzName(common.name.surname, common.name.givenName, 30);
+
+          const residenceText = [
+            `====================================================================`,
+            `      REPÚBLICA DE ANGOLA - SERVIÇO DE MIGRAÇÃO E ESTRANGEIROS`,
+            `               AUTORIZAÇÃO DE RESIDÊNCIA (SME)`,
+            `====================================================================`,
+            `Card ID / Serial No.     : ${cardId}   |   ${serialNo}`,
+            `Nome Completo (Full Name): ${common.name.full}`,
+            `Natural de / Nacionalid. : ${common.pob} / Viet Nam`,
+            `Data de Nascimento / Sexo: ${Core.fmtDate(common.dob)} / ${common.sex}`,
+            `Profissão (Nghề nghiệp)  : ${profession}`,
+            `Data Emissão / Válido até: ${Core.fmtDate(common.resIssue)}  ➔  ${Core.fmtDate(resExp)}`,
+            `Residência (Địa chỉ)     : ${address}`,
+            `Local de Emissão         : ${dir.code}`,
+            `Assinatura Entidade      : ${dir.title} (${dir.name})`,
+            `--------------------------------------------------------------------`,
+            `MÃ ĐỌC MÁY MRZ (ICAO):`,
+            mrz1,
+            mrz2,
+            mrz3
+          ].join("\n");
+
+          const selectedCats = Array.from(document.querySelectorAll('#aoCatsBox input:checked')).map(c => c.value);
+          if (selectedCats.length === 0) selectedCats.push("B");
+          const nationalId = `${Core.randItem(["E", "A", "B"])}${Core.randDigits(8)}`;
+          const licNo = `${dir.prefix}-${Core.randDigits(5)}`;
+          const licExp = Core.addYears(common.licIssue, 5);
+          const hasProf = selectedCats.some(c => ["C1", "C", "EB", "EC1", "EC"].includes(c));
+          const profCode = hasProf ? Core.randItem(["PG", "G", "P"]) : "N/A";
+
+          const licenseText = [
+            `====================================================================`,
+            `          REPÚBLICA DE ANGOLA - CARTA DE CONDUÇÃO (SADC AO)`,
+            `====================================================================`,
+            `Nome / Name              : ${common.name.surname} / ${common.name.givenName}`,
+            `Nº de BI / National ID   : ${nationalId}   |   Sexo: ${common.sex}`,
+            `Passaporte Nº            : ${passportNo} (${Core.fmtDate(passIssue)} - ${Core.fmtDate(passExp)})`,
+            `Data de Nascimento       : ${Core.fmtDate(common.dob)}`,
+            `Carta / Carte No.        : ${licNo}`,
+            `Período de Validade      : ${Core.fmtDate(common.licIssue)}  ➔  ${Core.fmtDate(licExp)}`,
+            `Emitida por / Issued by  : ${prov}`,
+            `Códigos / Categories     : ${selectedCats.join(" ")}`,
+            `Carta Profissional       : ${profCode} ${hasProf ? `(Expira: ${Core.fmtDate(licExp)})` : ""}`,
+            `Residência (Đồng bộ SME) : ${address}`
+          ].join("\n");
+
+          return {
+            summary: [
+              { label: "Tỉnh / Giám Đốc SME", value: `${prov} (${dir.name})` },
+              { label: "Thẻ SME / Bằng SADC", value: `${cardId} / ${licNo}` },
+              { label: "Hạng Bằng", value: selectedCats.join(", ") },
+              { label: "Địa Chỉ Đồng Bộ", value: address }
+            ],
+            residenceText,
+            licenseText
+          };
+        }
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 3. ĐIỀU KHIỂN GIAO DIỆN HỢP NHẤT (UNIFIED UI CONTROLLER)
+     * ============================================================================
+     */
+    let activeCountry = "PL";
+    let activeView = "residence";
+    let latestOutput = { residenceText: "", licenseText: "" };
+
+    function renderCheckboxGroup(containerId, items, defaults) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = items.map(item => `
+        <label class="checkbox-item">
+          <input type="checkbox" value="${item}" ${defaults.includes(item) ? "checked" : ""}> ${item}
+        </label>
+      `).join("");
+    }
+
+    function updateDisplay() {
+      const consoleEl = document.getElementById("outputConsole");
+      if (activeView === "residence") {
+        consoleEl.textContent = latestOutput.residenceText;
+      } else if (activeView === "license") {
+        consoleEl.textContent = latestOutput.licenseText;
+      } else {
+        consoleEl.textContent = `${latestOutput.residenceText}\n\n\n${latestOutput.licenseText}`;
+      }
+    }
+
+    function runGeneration(silent = false) {
+      try {
+        const dob = Core.parseDate(document.getElementById("commonDob").value, "Ngày sinh");
+        const resIssue = Core.parseDate(document.getElementById("commonResIssue").value, "Ngày cấp Thẻ Cư Trú");
+        const licIssue = Core.parseDate(document.getElementById("commonLicIssue").value, "Ngày cấp Bằng Lái");
+
+        if (resIssue <= dob) throw new Error("Ngày cấp Thẻ Cư Trú phải lớn hơn Ngày sinh!");
+        if (licIssue <= dob) throw new Error("Ngày cấp Bằng Lái phải lớn hơn Ngày sinh!");
+
+        const common = {
+          name: Core.parseName(document.getElementById("commonName").value),
+          dob,
+          sex: document.getElementById("commonSex").value,
+          pob: Core.cleanText(document.getElementById("commonPob").value) || "NGHE AN",
+          resIssue,
+          licIssue
+        };
+
+        const engine = CountryEngines[activeCountry];
+        const result = engine.generate(common);
+        latestOutput = result;
+
+        const strip = document.getElementById("syncSummaryStrip");
+        strip.innerHTML = result.summary.map(item => `
+          <div class="summary-item">
+            <span>${item.label}</span>
+            <strong>${item.value}</strong>
+          </div>
+        `).join("");
+
+        updateDisplay();
+      } catch (err) {
+        if (!silent) alert(err.message);
+      }
+    }
+
+    function selectCountry(countryCode) {
+      activeCountry = countryCode;
+      const engine = CountryEngines[countryCode];
+
+      document.querySelectorAll(".country-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.country === countryCode);
+      });
+
+      document.querySelectorAll(".country-config").forEach(cfg => cfg.classList.add("hidden"));
+      document.getElementById(`cfg-${countryCode}`).classList.remove("hidden");
+
+      document.getElementById("activeCountryBadge").textContent = engine.label;
+      document.getElementById("countrySectionTitle").textContent = engine.sectionTitle;
+
+      runGeneration(true);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderCheckboxGroup("plCatsBox", ["AM", "A1", "A2", "A", "B1", "B", "C1", "C", "D1", "D", "BE", "CE"], ["B", "C1", "C"]);
+      renderCheckboxGroup("skCatsBox", ["AM", "A1", "A2", "A", "B1", "B", "C1", "C", "D1", "D", "BE", "CE"], ["AM", "A", "B1", "B"]);
+      renderCheckboxGroup("esCatsBox", ["AM", "A1", "A2", "A", "B1", "B", "C1", "C", "D1", "D", "BE", "CE"], ["AM", "A1", "B"]);
+      renderCheckboxGroup("phCatsBox", ["A1", "A", "B1", "B", "B2", "C1", "C", "D", "E", "BE", "CE", "FC"], ["A1", "A", "B"]);
+      renderCheckboxGroup("aoCatsBox", ["A", "A1", "B", "C1", "C", "EB", "EC1", "EC"], ["A", "B", "C1"]);
+
+      // Nhật Bản: B1 -> Tự động AT
+      document.getElementById("jpVnClass").addEventListener("change", (e) => {
+        const transEl = document.getElementById("jpTransmission");
+        if (e.target.value === "B1") {
+          transEl.value = "AT";
+          transEl.disabled = true;
+        } else {
+          transEl.disabled = false;
+        }
+      });
+
+      // Nhật Bản: Khi gõ tay ngày hết hạn -> tự chuyển chế độ về MANUAL
+      document.getElementById("jpExpDate").addEventListener("input", () => {
+        document.getElementById("jpStayPreset").value = "MANUAL";
+      });
+
+      // Tự động định dạng DD/MM/YYYY khi gõ số
+      document.querySelectorAll(".vn-date").forEach(input => {
+        input.addEventListener("input", (e) => {
+          let v = e.target.value.replace(/\D/g, "").slice(0, 8);
+          if (v.length >= 5) {
+            v = `${v.slice(0, 2)}/${v.slice(2, 4)}/${v.slice(4)}`;
+          } else if (v.length >= 3) {
+            v = `${v.slice(0, 2)}/${v.slice(2)}`;
+          }
+          e.target.value = v;
+
+          if (v.length === 10) {
+            runGeneration(true);
+          }
+        });
+      });
+
+      document.querySelectorAll(".country-btn").forEach(btn => {
+        btn.addEventListener("click", () => selectCountry(btn.dataset.country));
+      });
+
+      document.querySelectorAll(".sub-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeView = btn.dataset.view;
+          updateDisplay();
+        });
+      });
+
+      document.querySelectorAll("select, input[type='checkbox']").forEach(el => {
+        el.addEventListener("change", () => runGeneration(false));
+      });
+
+      document.getElementById("btnGenerateAll").addEventListener("click", () => runGeneration(false));
+      document.getElementById("btnCopyCurrent").addEventListener("click", () => {
+        const text = document.getElementById("outputConsole").textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(showToast).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast();
+      }
+
+      function showToast() {
+        const toast = document.getElementById("toast");
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2000);
+      }
+
+      selectCountry("PL");
+    });
+  </script>
+</body>
+</html>
